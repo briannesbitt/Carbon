@@ -1011,7 +1011,11 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
         $pattern = '/(-?\d+(?:\.\d+)?)\h*([^\d\h]*)/i';
         preg_match_all($pattern, $intervalDefinition, $parts, PREG_SET_ORDER);
 
-        while ([$part, $value, $unit] = array_shift($parts)) {
+        // Fractions push extra parts on the list while it is being read, so iterate by
+        // index rather than with array_shift(), which re-indexes the whole list on every
+        // call and makes the loop quadratic in the number of parts.
+        for ($index = 0; isset($parts[$index]); $index++) {
+            [$part, $value, $unit] = $parts[$index];
             $intValue = (int) $value;
             $fraction = (float) $value - $intValue;
 
