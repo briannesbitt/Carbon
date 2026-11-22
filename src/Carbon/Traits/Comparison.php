@@ -533,7 +533,7 @@ trait Comparison
      * ```
      * Carbon::parse('2015-01-01')->isLongIsoYear(); // true
      * Carbon::parse('2016-01-01')->isLongIsoYear(); // true
-     * Carbon::parse('2016-01-03')->isLongIsoYear(); // false
+     * Carbon::parse('2016-01-04')->isLongIsoYear(); // false
      * Carbon::parse('2019-12-29')->isLongIsoYear(); // false
      * Carbon::parse('2019-12-30')->isLongIsoYear(); // true
      * ```
