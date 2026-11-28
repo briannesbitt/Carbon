@@ -316,6 +316,14 @@ class AddTest extends AbstractTestCase
         $this->assertSame(1, Carbon::createFromTime(0, 0, 0)->addMicroseconds(1)->microsecond);
     }
 
+    public function testAddMicrosecondsPreservesPrecision()
+    {
+        $date = Carbon::parse('2026-01-01 00:00:00', 'UTC');
+
+        $this->assertSame('00:00:00.000249', $date->addMicroseconds(249)->format('H:i:s.u'));
+        $this->assertSame('23:59:59.999751', $date->addMicroseconds(-249)->format('H:i:s.u'));
+    }
+
     public function testAddMicrosecondsZero()
     {
         $this->assertSame(100000, Carbon::createFromTime(0, 0, 0.1)->addMicroseconds(0)->microsecond);

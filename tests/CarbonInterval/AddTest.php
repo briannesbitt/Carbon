@@ -174,6 +174,13 @@ class AddTest extends AbstractTestCase
         $this->assertCarbonInterval($ci, 1, 0, 5, 0, 0, 0, 111222);
     }
 
+    public function testAddIntervalPreservesMicrosecondPrecision()
+    {
+        $interval = CarbonInterval::microseconds(249)->add(CarbonInterval::microseconds(249));
+
+        $this->assertSame(498, $interval->microseconds);
+    }
+
     public function testAddWithRawDiffDateInterval()
     {
         date_default_timezone_set('UTC');

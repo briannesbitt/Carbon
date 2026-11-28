@@ -48,6 +48,14 @@ class FromDurationTest extends AbstractTestCase
         $this->assertSame(500999, $interval->microseconds);
     }
 
+    public function testInstancePreservesMicrosecondPrecision()
+    {
+        $duration = Duration::fromSeconds(1, 249_000);
+        $interval = CarbonInterval::instance($duration);
+
+        $this->assertSame(249, $interval->microseconds);
+    }
+
     public function testCreateIntervalFromMinimum()
     {
         $interval = CarbonInterval::fromDuration(Duration::fromSeconds(9_223_372_035, 999_999_999)->negate());

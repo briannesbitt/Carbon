@@ -32,10 +32,10 @@ class ToDurationTest extends AbstractTestCase
 
     public function testConvertMicrosecondsToDurationNanoseconds()
     {
-        $duration = CarbonInterval::seconds(1)->microseconds(500000)->toDuration();
+        $duration = CarbonInterval::seconds(1)->microseconds(65)->toDuration();
 
         $this->assertSame(1, $duration->seconds);
-        $this->assertSame(500000000, $duration->nanoseconds);
+        $this->assertSame(65_000, $duration->nanoseconds);
         $this->assertFalse($duration->negative);
     }
 
