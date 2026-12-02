@@ -721,7 +721,11 @@ function compileDoc($autoDocLines, $file)
             }
 
             if (($editableLine[1] ?? '') === 'self') {
-                $editableLine[1] = $class === 'Carbon' ? '$this' : $class;
+                $editableLine[1] = match ($class) {
+                    'Carbon' => '$this',
+                    'CarbonImmutable' => 'static',
+                    default => $class,
+                };
             }
 
             foreach ($editableLine as $column => $text) {
