@@ -2,6 +2,9 @@ name: PHPMD
 
 on: [ pull_request, push ]
 
+permissions:
+  contents: read
+
 jobs:
   ubuntu:
     name: PHPMD
