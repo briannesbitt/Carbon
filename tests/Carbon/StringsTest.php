@@ -378,6 +378,28 @@ class StringsTest extends AbstractTestCase
         $this->assertSame('', $d->isoFormat('MMM'));
     }
 
+    public function testIsoFractionalSecondsKeepLeadingZerosAndNeverRound()
+    {
+        $format = 'S SS SSS SSSS SSSSS SSSSSS SSSSSSS SSSSSSSS SSSSSSSSS';
+        $date = Carbon::parse('2000-01-01 00:00:00.001209', 'UTC');
+        $this->assertSame('0 00 001 0012 00120 001209 0012090 00120900 001209000', $date->isoFormat($format));
+        $this->assertSame('9 99 999 9999 99999 999999 9999990 99999900 999999000', $date->micro(999999)->isoFormat($format));
+    }
+
+    public function testGetPaddedUnitKeepsTheSignOutsideCustomPadding()
+    {
+        $date = Carbon::create(-75, 4, 2);
+        $this->assertSame('-75___', $date->getPaddedUnit('year', 5, '_', STR_PAD_RIGHT));
+        $this->assertSame('-0075 -00075 -000075', $date->isoFormat('YYYY YYYYY YYYYYY'));
+    }
+
+    public function testOffsetStringTruncatesSecondsWithoutLosingTheSign()
+    {
+        $date = Carbon::parse('2000-01-01 00:00:00', '-00:00:30');
+        $this->assertSame('-00:00 -0000', $date->isoFormat('Z ZZ'));
+        $this->assertSame('+05@@45', $date->setTimezone('+05:45:59')->getOffsetString('@@'));
+    }
+
     public function testIsoFormatKeepsLiteralTextAroundAdjacentTokens()
     {
         $date = Carbon::create(-75, 4, 2, 3, 5, 6.000007, 'UTC');
