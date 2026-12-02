@@ -2340,48 +2340,48 @@ trait Date
 
         while ($frames !== []) {
             $frameIndex = array_key_last($frames);
-            [$frame, $i, $expansions] = $frames[$frameIndex];
+            [$frame, $byteOffset, $expansions] = $frames[$frameIndex];
 
-            if ($i >= \strlen($frame)) {
+            if ($byteOffset >= \strlen($frame)) {
                 array_pop($frames);
 
                 continue;
             }
 
-            $char = $frame[$i];
+            $char = $frame[$byteOffset];
 
             if ($char === '\\') {
-                $result .= $frame[$i + 1] ?? '';
-                $frames[$frameIndex][1] = $i + 2;
+                $result .= $frame[$byteOffset + 1] ?? '';
+                $frames[$frameIndex][1] = $byteOffset + 2;
 
                 continue;
             }
 
             if ($char === '[' && !$inEscaped) {
                 $inEscaped = true;
-                $frames[$frameIndex][1] = $i + 1;
+                $frames[$frameIndex][1] = $byteOffset + 1;
 
                 continue;
             }
 
             if ($char === ']' && $inEscaped) {
                 $inEscaped = false;
-                $frames[$frameIndex][1] = $i + 1;
+                $frames[$frameIndex][1] = $byteOffset + 1;
 
                 continue;
             }
 
             if ($inEscaped) {
                 $result .= $char;
-                $frames[$frameIndex][1] = $i + 1;
+                $frames[$frameIndex][1] = $byteOffset + 1;
 
                 continue;
             }
 
             // Like moment.js, allow up to 5 nested macro expansions at the same position
-            $macroDepth = $i === 0 ? $expansions : 0;
+            $macroDepth = $byteOffset === 0 ? $expansions : 0;
 
-            if ($macroDepth < 5 && preg_match('/\G(LTS|LT|l{1,4}|L{1,4})/', $frame, $match, 0, $i)) {
+            if ($macroDepth < 5 && preg_match('/\G(LTS|LT|l{1,4}|L{1,4})/', $frame, $match, 0, $byteOffset)) {
                 $formats ??= $this->getIsoFormats();
                 $code = $match[0];
                 $sequence = $formats[$code] ?? preg_replace_callback(
@@ -2389,7 +2389,7 @@ trait Date
                     static fn ($code) => mb_substr($code[0], 1),
                     $formats[strtoupper($code)] ?? '',
                 );
-                $frames[$frameIndex][1] = $i + \strlen($code);
+                $frames[$frameIndex][1] = $byteOffset + \strlen($code);
                 // Read the expanded sequence from its first character,
                 // it may start with literal text, an escape or another macro
                 $frames[] = [(string) $sequence, 0, $macroDepth + 1];
@@ -2397,7 +2397,7 @@ trait Date
                 continue;
             }
 
-            if (preg_match('/\G'.CarbonInterface::ISO_FORMAT_REGEXP.'/', $frame, $match, 0, $i)) {
+            if (preg_match('/\G'.CarbonInterface::ISO_FORMAT_REGEXP.'/', $frame, $match, 0, $byteOffset)) {
                 $code = $match[0];
                 $units ??= static::getIsoUnits();
                 $sequence = $units[$code] ?? '';
@@ -2415,13 +2415,13 @@ trait Date
                 }
 
                 $result .= $sequence;
-                $frames[$frameIndex][1] = $i + \strlen($code);
+                $frames[$frameIndex][1] = $byteOffset + \strlen($code);
 
                 continue;
             }
 
             $result .= $char;
-            $frames[$frameIndex][1] = $i + 1;
+            $frames[$frameIndex][1] = $byteOffset + 1;
         }
 
         return $result;

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Tests\CarbonInterval;
 
 use Carbon\CarbonInterval;
+use Carbon\Exceptions\InvalidIntervalException;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\AbstractTestCase;
 
@@ -74,7 +75,7 @@ class FromStringComplexityTest extends AbstractTestCase
 
     public function testFromStringStillRejectsAnInvalidUnitAfterManyValidParts(): void
     {
-        $this->expectExceptionObject(new \Carbon\Exceptions\InvalidIntervalException(
+        $this->expectExceptionObject(new InvalidIntervalException(
             'Invalid part 1x in definition '.str_repeat('1s ', 10).'1x',
         ));
 
