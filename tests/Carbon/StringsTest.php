@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Tests\Carbon;
 
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Carbon\Factory;
 use Carbon\Translator;
@@ -62,6 +63,69 @@ class StringsTest extends AbstractTestCase
         $this->assertStringStartsWith('-000075-', $d->toJSON());
         $d = Carbon::create(0);
         $this->assertNull($d->toISOString());
+    }
+
+    public function testToISOStringUsesLocalYearForPadding()
+    {
+        $d = Carbon::create(9999, 12, 31, 23, 0, 0, 'America/Toronto');
+        $this->assertSame('10000-01-01T04:00:00.000000Z', $d->toISOString());
+        $this->assertSame('9999-12-31T23:00:00.000000-05:00', $d->toISOString(true));
+        $this->assertSame('9999-12-31 23:00:00 America/Toronto', $d->format('Y-m-d H:i:s e'));
+
+        $d = Carbon::create(10000, 1, 1, 0, 0, 0, '+05:45');
+        $this->assertSame('+009999-12-31T18:15:00.000000Z', $d->toISOString());
+        $this->assertSame('+010000-01-01T00:00:00.000000+05:45', $d->toISOString(true));
+
+        $d = Carbon::create(1, 1, 1, 0, 0, 0, '+01:00')->toImmutable();
+        $this->assertSame('0000-12-31T23:00:00.000000Z', $d->toJSON());
+        $this->assertNull(Carbon::create(0, 12, 31, 23, 0, 0, '-01:00')->toJSON());
+    }
+
+    public function testToISOStringWithZeroOffset()
+    {
+        $d = Carbon::create(2026, 1, 2, 3, 4, 5.123456, 'Europe/London');
+        $this->assertSame('2026-01-02T03:04:05.123456Z', $d->toISOString());
+        $this->assertSame('2026-01-02T03:04:05.123456+00:00', $d->toISOString(true));
+    }
+
+    public function testToISOStringUsesSubclassIsoUnits()
+    {
+        $d = new class('2026-07-22 12:34:56.123456', 'Pacific/Auckland') extends Carbon {
+            public static function getIsoUnits(): array
+            {
+                return [
+                    'YYYY' => static fn (): string => 'year',
+                    'Z' => static fn (): string => 'offset',
+                ] + parent::getIsoUnits();
+            }
+        };
+
+        $this->assertSame('year-07-22T00:34:56.123456Z', $d->toJSON());
+        $this->assertSame('year-07-22T12:34:56.123456offset', $d->toISOString(true));
+    }
+
+    public function testToISOStringUsesSubclassIsoFormat()
+    {
+        $d = new class('2026-07-22 12:34:56.123456', 'UTC') extends CarbonImmutable {
+            public function isoFormat(string $format, ?string $originalFormat = null): string
+            {
+                return '<'.parent::isoFormat($format, $originalFormat).'>';
+            }
+        };
+
+        $this->assertSame('<2026-07-22T12:34:56.123456Z>', $d->toJSON());
+    }
+
+    public function testToISOStringUsesSubclassIsValid()
+    {
+        $d = new class('1900-01-01', 'UTC') extends Carbon {
+            public function isValid(): bool
+            {
+                return $this->year >= 1970;
+            }
+        };
+
+        $this->assertNull($d->toJSON());
     }
 
     public function testSetToStringFormatString()

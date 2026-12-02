@@ -24,6 +24,7 @@ use Closure;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
+use ReflectionMethod;
 use Time\Duration;
 
 /**
@@ -442,6 +443,28 @@ trait Converter
      */
     public function toISOString(bool $keepOffset = false): ?string
     {
+        // Cached here rather than in the helper: this runs on every serialization, and skipping
+        // the extra method call removes about a quarter of the cost of this check.
+        static $defaultClasses = [];
+
+        if ($defaultClasses[static::class] ??= self::hasDefaultIsoStringMethods()) {
+            $localYear = (int) $this->rawFormat('Y');
+
+            if ($localYear === 0) {
+                return null;
+            }
+
+            $date = $keepOffset || $this->getOffset() === 0 ? $this : $this->avoidMutation()->utc();
+            $offset = $keepOffset ? $date->getOffsetString() : 'Z';
+
+            // The local year determines the padding even when conversion to UTC changes the year.
+            if ($localYear < 0 || $localYear > 9999) {
+                return $date->isoFormat('YYYYYY').$date->rawFormat('-m-d\TH:i:s.u').$offset;
+            }
+
+            return $date->rawFormat('Y-m-d\TH:i:s.u').$offset;
+        }
+
         if (!$this->isValid()) {
             return null;
         }
@@ -451,6 +474,18 @@ trait Converter
         $date = $keepOffset ? $this : $this->avoidMutation()->utc();
 
         return $date->isoFormat("$yearFormat-MM-DD[T]HH:mm:ss.SSSSSS$timezoneFormat");
+    }
+
+    /**
+     * Whether isValid(), isoFormat() and getIsoUnits() are Carbon's own, so toISOString() can
+     * format the date directly instead of calling them. Subclasses overriding any of them keep
+     * getting the generic path.
+     */
+    private static function hasDefaultIsoStringMethods(): bool
+    {
+        return !method_exists(static::class, 'isValid')
+            && (new ReflectionMethod(static::class, 'isoFormat'))->class === self::class
+            && (new ReflectionMethod(static::class, 'getIsoUnits'))->class === self::class;
     }
 
     /**
