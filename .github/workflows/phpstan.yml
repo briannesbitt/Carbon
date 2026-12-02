@@ -2,6 +2,9 @@ name: PHPStan
 
 on: [ pull_request, push ]
 
+permissions:
+  contents: read
+
 jobs:
   ubuntu:
     name: PHPStan
