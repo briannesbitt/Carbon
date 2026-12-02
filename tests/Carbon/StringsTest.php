@@ -378,6 +378,16 @@ class StringsTest extends AbstractTestCase
         $this->assertSame('', $d->isoFormat('MMM'));
     }
 
+    public function testIsoFormatKeepsLiteralTextAroundAdjacentTokens()
+    {
+        $date = Carbon::create(-75, 4, 2, 3, 5, 6.000007, 'UTC');
+
+        $this->assertSame(
+            '年-0075月04日02 [YYYY] 06000007',
+            $date->isoFormat('\\年YYYY月MM日DD [\\[YYYY\\]] ssSSSSSS'),
+        );
+    }
+
     public function testIsoFormatEras()
     {
         $th = Carbon::parse('2026-09-30')->locale('th');
@@ -544,6 +554,7 @@ class StringsTest extends AbstractTestCase
         $this->assertSame('D30', $d->isoFormat('LL'));
         $this->assertSame('Day 30 at 14:05', $d->isoFormat('LLL'));
         $this->assertSame('x Day 30', $d->isoFormat('[x] L'));
+        $this->assertSame('🕓 Day 30 at 14:05 🌙', $d->isoFormat('[🕓] LLL \\🌙'));
 
         $translator->resetMessages();
 
