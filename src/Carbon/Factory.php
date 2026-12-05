@@ -546,7 +546,7 @@ class Factory
         // E.g. "1975-5-1" (Y-n-j) will still be parsed correctly when "Y-m-d" is supplied as the format.
         // To ensure we're really testing against our desired format, perform an additional regex validation.
 
-        return $this->matchFormatPattern($date, preg_quote($format, '/'), $this->regexFormats);
+        return $this->matchFormatPattern($date, preg_quote($format, '/'), $this->getRegexFormats());
     }
 
     /**
@@ -560,7 +560,7 @@ class Factory
      */
     public function hasFormatWithModifiers(string $date, string $format): bool
     {
-        return $this->matchFormatPattern($date, $format, array_merge($this->regexFormats, $this->regexFormatModifiers));
+        return $this->matchFormatPattern($date, $format, array_merge($this->getRegexFormats(), $this->regexFormatModifiers));
     }
 
     /**
@@ -806,6 +806,26 @@ class Factory
         }
 
         return $testNow;
+    }
+
+    /**
+     * Format regex patterns, including the ones of format characters that are
+     * only available in the current PHP version.
+     *
+     * @return array<string, string>
+     */
+    private function getRegexFormats(): array
+    {
+        $regexFormats = $this->regexFormats;
+
+        if (PHP_VERSION_ID >= 8_02_00) {
+            // Expanded years, available as format characters since PHP 8.2.
+            // "X" always carries a sign, "x" only for negative years or years longer than 4 digits.
+            $regexFormats['X'] = '([+-][0-9]{4,})';
+            $regexFormats['x'] = '([+-]?[0-9]{4,})';
+        }
+
+        return $regexFormats;
     }
 
     /**
