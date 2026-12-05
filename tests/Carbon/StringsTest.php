@@ -100,6 +100,41 @@ class StringsTest extends AbstractTestCase
         $this->assertSame('1975-12-25T14:15:16.000000Z', $offset->toISOString(true));
     }
 
+    public function testToISOStringUsesLocalYearForPadding()
+    {
+        $d = Carbon::create(9999, 12, 31, 23, 0, 0, 'America/Toronto');
+        $this->assertSame('10000-01-01T04:00:00.000000Z', $d->toISOString());
+        $this->assertSame('9999-12-31T23:00:00.000000-05:00', $d->toISOString(true));
+        $this->assertSame('9999-12-31 23:00:00 America/Toronto', $d->format('Y-m-d H:i:s e'));
+
+        $d = Carbon::create(10000, 1, 1, 0, 0, 0, '+05:45');
+        $this->assertSame('+009999-12-31T18:15:00.000000Z', $d->toISOString());
+        $this->assertSame('+010000-01-01T00:00:00.000000+05:45', $d->toISOString(true));
+
+        $d = Carbon::create(1, 1, 1, 0, 0, 0, '+01:00')->toImmutable();
+        $this->assertSame('0000-12-31T23:00:00.000000Z', $d->toJSON());
+        $this->assertNull(Carbon::create(0, 12, 31, 23, 0, 0, '-01:00')->toJSON());
+    }
+
+    public function testToISOStringWithZeroOffset()
+    {
+        $d = Carbon::create(2026, 1, 2, 3, 4, 5.123456, 'Europe/London');
+        $this->assertSame('2026-01-02T03:04:05.123456Z', $d->toISOString());
+        $this->assertSame('2026-01-02T03:04:05.123456+00:00', $d->toISOString(true));
+    }
+
+    public function testToISOStringUsesSubclassIsValid()
+    {
+        $d = new class('1900-01-01', 'UTC') extends Carbon {
+            public function isValid(): bool
+            {
+                return $this->year >= 1970;
+            }
+        };
+
+        $this->assertNull($d->toJSON());
+    }
+
     public function testSetToStringFormatString()
     {
         Carbon::setToStringFormat('jS \o\f F, Y g:i:s a');
@@ -350,6 +385,38 @@ class StringsTest extends AbstractTestCase
         $this->assertSame('', $d->isoFormat('MMM'));
     }
 
+    public function testIsoFractionalSecondsKeepLeadingZerosAndNeverRound()
+    {
+        $format = 'S SS SSS SSSS SSSSS SSSSSS SSSSSSS SSSSSSSS SSSSSSSSS';
+        $date = Carbon::parse('2000-01-01 00:00:00.001209', 'UTC');
+        $this->assertSame('0 00 001 0012 00120 001209 0012090 00120900 001209000', $date->isoFormat($format));
+        $this->assertSame('9 99 999 9999 99999 999999 9999990 99999900 999999000', $date->micro(999999)->isoFormat($format));
+    }
+
+    public function testGetPaddedUnitKeepsTheSignOutsideCustomPadding()
+    {
+        $date = Carbon::create(-75, 4, 2);
+        $this->assertSame('-75___', $date->getPaddedUnit('year', 5, '_', STR_PAD_RIGHT));
+        $this->assertSame('-0075 -00075 -000075', $date->isoFormat('YYYY YYYYY YYYYYY'));
+    }
+
+    public function testOffsetStringTruncatesSecondsWithoutLosingTheSign()
+    {
+        $date = Carbon::parse('2000-01-01 00:00:00', '-00:00:30');
+        $this->assertSame('-00:00 -0000', $date->isoFormat('Z ZZ'));
+        $this->assertSame('+05@@45', $date->setTimezone('+05:45:59')->getOffsetString('@@'));
+    }
+
+    public function testIsoFormatKeepsLiteralTextAroundAdjacentTokens()
+    {
+        $date = Carbon::create(-75, 4, 2, 3, 5, 6.000007, 'UTC');
+
+        $this->assertSame(
+            '年-0075月04日02 [YYYY] 06000007',
+            $date->isoFormat('\\年YYYY月MM日DD [\\[YYYY\\]] ssSSSSSS'),
+        );
+    }
+
     public function testIsoFormatEras()
     {
         $th = Carbon::parse('2026-09-30')->locale('th');
@@ -516,6 +583,7 @@ class StringsTest extends AbstractTestCase
         $this->assertSame('D30', $d->isoFormat('LL'));
         $this->assertSame('Day 30 at 14:05', $d->isoFormat('LLL'));
         $this->assertSame('x Day 30', $d->isoFormat('[x] L'));
+        $this->assertSame('🕓 Day 30 at 14:05 🌙', $d->isoFormat('[🕓] LLL \\🌙'));
 
         $translator->resetMessages();
 

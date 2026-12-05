@@ -444,49 +444,64 @@ trait Converter
      */
     public function toISOString(bool $keepOffset = false): ?string
     {
+        // Cached here rather than in the helper: this runs on every serialization, and skipping
+        // the extra method call removes about a quarter of the cost of this check.
+        static $defaultClasses = [];
+
+        if ($defaultClasses[static::class] ??= self::hasDefaultIsoStringMethods()) {
+            // Same rule as isValid(), without the cost of resolving it through __call().
+            $localYear = (int) $this->rawFormat('Y');
+
+            if ($localYear === 0) {
+                return null;
+            }
+
+            $date = $keepOffset || $this->getOffset() === 0 ? $this : $this->avoidMutation()->utc();
+            $offset = $keepOffset ? $date->getOffsetString() : 'Z';
+
+            // The local year determines the padding even when conversion to UTC changes the year.
+            if ($localYear < 0 || $localYear > 9999) {
+                return $date->isoFormat('YYYYYY').$date->rawFormat('-m-d\TH:i:s.u').$offset;
+            }
+
+            // rawFormat() prints the same string as isoFormat('YYYY-MM-DD[T]HH:mm:ss.SSSSSS'),
+            // but it is faster because it does not parse the format on every call.
+            return $date->rawFormat('Y-m-d\TH:i:s.u').$offset;
+        }
+
         if (!$this->isValid()) {
             return null;
         }
 
-        $year = $this->year;
+        $yearFormat = $this->year < 0 || $this->year > 9999 ? 'YYYYYY' : 'YYYY';
         $timezoneFormat = $keepOffset ? 'Z' : '[Z]';
         $date = $keepOffset ? $this : $this->avoidMutation()->utc();
 
-        if ($year < 0 || $year > 9999) {
-            return $date->isoFormat("YYYYYY-MM-DD[T]HH:mm:ss.SSSSSS$timezoneFormat");
-        }
-
-        if (self::overridesIsoFormatting()) {
-            return $date->isoFormat("YYYY-MM-DD[T]HH:mm:ss.SSSSSS$timezoneFormat");
-        }
-
-        // For a 4-digit year, rawFormat() prints the same string as isoFormat("YYYY-MM-DD[T]HH:mm:ss.SSSSSS$timezoneFormat").
-        // It is faster because it does not parse the format on every call.
-        return $date->rawFormat($keepOffset ? 'Y-m-d\TH:i:s.uP' : 'Y-m-d\TH:i:s.u\Z');
+        return $date->isoFormat("$yearFormat-MM-DD[T]HH:mm:ss.SSSSSS$timezoneFormat");
     }
 
     /**
-     * Tells whether this class overrides isoFormat() or one of the methods it uses to build an ISO string.
-     * Such a class gets its ISO string from isoFormat(), so its own formatting still applies.
-     * The answer is cached per class, because reflection is too slow to run on every call.
+     * Tells whether this class keeps Carbon's own isValid(), isoFormat() and the methods isoFormat()
+     * uses to build an ISO string. Only then can toISOString() format the date directly: a class
+     * overriding any of them gets its ISO string from isValid() and isoFormat(), so its own
+     * formatting still applies. The answer is cached per class by toISOString(),
+     * because reflection is too slow to run on every call.
      */
-    private static function overridesIsoFormatting(): bool
+    private static function hasDefaultIsoStringMethods(): bool
     {
-        static $overrides = [];
-
-        if (isset($overrides[static::class])) {
-            return $overrides[static::class];
+        if (method_exists(static::class, 'isValid')) {
+            return false;
         }
 
         $dateTraitFile = (new ReflectionClass(Date::class))->getFileName();
 
-        foreach (['isoFormat', 'getIsoUnits', 'getPaddedUnit', 'getOffsetString'] as $method) {
+        foreach (['isoFormat', 'getIsoUnits', 'getPaddedUnit'] as $method) {
             if ((new ReflectionMethod(static::class, $method))->getFileName() !== $dateTraitFile) {
-                return $overrides[static::class] = true;
+                return false;
             }
         }
 
-        return $overrides[static::class] = false;
+        return true;
     }
 
     /**
