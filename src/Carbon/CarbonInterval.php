@@ -1011,7 +1011,11 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
         $pattern = '/(-?\d+(?:\.\d+)?)\h*([^\d\h]*)/i';
         preg_match_all($pattern, $intervalDefinition, $parts, PREG_SET_ORDER);
 
-        while ([$part, $value, $unit] = array_shift($parts)) {
+        // Fractions push extra parts on the list while it is being read, so iterate by
+        // index rather than with array_shift(), which re-indexes the whole list on every
+        // call and makes the loop quadratic in the number of parts.
+        for ($index = 0; isset($parts[$index]); $index++) {
+            [$part, $value, $unit] = $parts[$index];
             $intValue = (int) $value;
             $fraction = (float) $value - $intValue;
 
@@ -1128,6 +1132,7 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
                 case 'millisecond':
                 case 'milliseconds':
                 case 'milli':
+                case 'millis':
                 case 'ms':
                     $milliseconds += $intValue;
 
@@ -1140,6 +1145,7 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
                 case 'microsecond':
                 case 'microseconds':
                 case 'micro':
+                case 'micros':
                 case 'µs':
                     $microseconds += $intValue;
 
@@ -1168,7 +1174,12 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
      */
     public static function parseFromLocale(string $interval, ?string $locale = null): static
     {
-        return static::fromString(Carbon::translateTimeString($interval, $locale ?: static::getLocale(), CarbonInterface::DEFAULT_LOCALE));
+        return static::fromString(Carbon::translateTimeString(
+            $interval,
+            $locale ?: static::getLocale(),
+            CarbonInterface::DEFAULT_LOCALE,
+            CarbonInterface::TRANSLATE_UNITS,
+        ));
     }
 
     /**
@@ -3044,13 +3055,13 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
     }
 
     /**
-     * Determines if the instance is between two others, bounds excluded.
+     * Determines if the instance is between two others, bounds included.
      *
      * @example
      * ```
-     * CarbonInterval::hours(48)->betweenExcluded(CarbonInterval::day(), CarbonInterval::days(3)); // true
-     * CarbonInterval::hours(48)->betweenExcluded(CarbonInterval::day(), CarbonInterval::hours(36)); // false
-     * CarbonInterval::hours(48)->betweenExcluded(CarbonInterval::day(), CarbonInterval::days(2)); // true
+     * CarbonInterval::hours(48)->betweenIncluded(CarbonInterval::day(), CarbonInterval::days(3)); // true
+     * CarbonInterval::hours(48)->betweenIncluded(CarbonInterval::day(), CarbonInterval::hours(36)); // false
+     * CarbonInterval::hours(48)->betweenIncluded(CarbonInterval::day(), CarbonInterval::days(2)); // true
      * ```
      *
      * @param CarbonInterval|DateInterval|mixed $interval1

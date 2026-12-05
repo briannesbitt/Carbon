@@ -2327,74 +2327,79 @@ trait Date
     public function isoFormat(string $format, ?string $originalFormat = null): string
     {
         $result = '';
-        $length = mb_strlen($format);
         $originalFormat ??= $format;
         $inEscaped = false;
         $formats = null;
         $units = null;
-        $macroIndex = -1;
-        $macroDepth = 0;
+        // The format is read byte by byte (every token is ASCII, other bytes are literals) and a
+        // macro-format (L, LL, LT, ...) is expanded into its own frame which is read before the
+        // rest of the current one. Nothing is spliced back into the format string, so the cost
+        // stays linear in the length of the input. A frame is:
+        // [format, byte offset, number of macro expansions already done at its first position].
+        $frames = [[$format, 0, 0]];
 
-        for ($i = 0; $i < $length; $i++) {
-            $char = mb_substr($format, $i, 1);
+        while ($frames !== []) {
+            $frameIndex = array_key_last($frames);
+            [$frame, $byteOffset, $expansions] = $frames[$frameIndex];
+
+            if ($byteOffset >= \strlen($frame)) {
+                array_pop($frames);
+
+                continue;
+            }
+
+            $char = $frame[$byteOffset];
 
             if ($char === '\\') {
-                $result .= mb_substr($format, ++$i, 1);
+                $result .= $frame[$byteOffset + 1] ?? '';
+                $frames[$frameIndex][1] = $byteOffset + 2;
 
                 continue;
             }
 
             if ($char === '[' && !$inEscaped) {
                 $inEscaped = true;
+                $frames[$frameIndex][1] = $byteOffset + 1;
 
                 continue;
             }
 
             if ($char === ']' && $inEscaped) {
                 $inEscaped = false;
+                $frames[$frameIndex][1] = $byteOffset + 1;
 
                 continue;
             }
 
             if ($inEscaped) {
                 $result .= $char;
+                $frames[$frameIndex][1] = $byteOffset + 1;
 
                 continue;
             }
 
-            $input = mb_substr($format, $i);
-
             // Like moment.js, allow up to 5 nested macro expansions at the same position
-            $macroDepth = $i === $macroIndex ? $macroDepth + 1 : 0;
+            $macroDepth = $byteOffset === 0 ? $expansions : 0;
 
-            if ($macroDepth < 5 && preg_match('/^(LTS|LT|l{1,4}|L{1,4})/', $input, $match)) {
-                if ($formats === null) {
-                    $formats = $this->getIsoFormats();
-                }
-
+            if ($macroDepth < 5 && preg_match('/\G(LTS|LT|l{1,4}|L{1,4})/', $frame, $match, 0, $byteOffset)) {
+                $formats ??= $this->getIsoFormats();
                 $code = $match[0];
                 $sequence = $formats[$code] ?? preg_replace_callback(
                     '/MMMM|MM|DD|dddd/',
                     static fn ($code) => mb_substr($code[0], 1),
                     $formats[strtoupper($code)] ?? '',
                 );
-                $format = mb_substr($format, 0, $i).$sequence.mb_substr($format, $i + mb_strlen($code));
-                $length = mb_strlen($format);
-                $macroIndex = $i;
-                // Read the expanded sequence again from its first character,
+                $frames[$frameIndex][1] = $byteOffset + \strlen($code);
+                // Read the expanded sequence from its first character,
                 // it may start with literal text, an escape or another macro
-                $i--;
+                $frames[] = [(string) $sequence, 0, $macroDepth + 1];
 
                 continue;
             }
 
-            if (preg_match('/^'.CarbonInterface::ISO_FORMAT_REGEXP.'/', $input, $match)) {
+            if (preg_match('/\G'.CarbonInterface::ISO_FORMAT_REGEXP.'/', $frame, $match, 0, $byteOffset)) {
                 $code = $match[0];
-
-                if ($units === null) {
-                    $units = static::getIsoUnits();
-                }
-
+                $units ??= static::getIsoUnits();
                 $sequence = $units[$code] ?? '';
 
                 if ($sequence instanceof Closure) {
@@ -2409,13 +2414,14 @@ trait Date
                     $sequence = $this->$sequence ?? $code;
                 }
 
-                $format = mb_substr($format, 0, $i).$sequence.mb_substr($format, $i + mb_strlen($code));
-                $i += mb_strlen((string) $sequence) - 1;
-                $length = mb_strlen($format);
-                $char = $sequence;
+                $result .= $sequence;
+                $frames[$frameIndex][1] = $byteOffset + \strlen($code);
+
+                continue;
             }
 
             $result .= $char;
+            $frames[$frameIndex][1] = $byteOffset + 1;
         }
 
         return $result;
@@ -2485,13 +2491,15 @@ trait Date
         $replacements = static::getFormatsToIsoReplacements();
         $context = '';
         $isoFormat = '';
-        $length = mb_strlen($format);
+        $length = \strlen($format);
 
+        // Read byte by byte: every format character is ASCII and any other byte is a literal,
+        // while mb_substr() rescans the string from its start on each call (quadratic cost).
         for ($i = 0; $i < $length; $i++) {
-            $char = mb_substr($format, $i, 1);
+            $char = $format[$i];
 
             if ($char === '\\') {
-                $replacement = mb_substr($format, $i, 2);
+                $replacement = substr($format, $i, 2);
                 $isoFormat .= $replacement;
                 $i++;
 

@@ -54,7 +54,15 @@ class FeaturesTest extends AbstractTestCase
         );
     }
 
-    private function analyze(string $file): string
+    public function testImmutableSubclassModifiersReturnTheSubclass(): void
+    {
+        $this->assertStringContainsString(
+            '[OK] No errors',
+            $this->analyze(__DIR__.'/project.neon', __DIR__.'/ImmutableSubclassFixture.php', 3),
+        );
+    }
+
+    private function analyze(string $file, string $fixture = __DIR__.'/Fixture.php', int $level = 0): string
     {
         $output = shell_exec(implode(' ', [
             implode(DIRECTORY_SEPARATOR, ['.', 'vendor', 'bin', 'phpstan']),
@@ -62,8 +70,8 @@ class FeaturesTest extends AbstractTestCase
             '--configuration='.escapeshellarg(realpath($file)),
             '--no-progress',
             '--no-interaction',
-            '--level=0',
-            escapeshellarg(realpath(__DIR__.'/Fixture.php')),
+            '--level='.$level,
+            escapeshellarg(realpath($fixture)),
         ]));
 
         if (!\is_string($output)) {
