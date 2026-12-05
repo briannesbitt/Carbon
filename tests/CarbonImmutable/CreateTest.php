@@ -404,6 +404,27 @@ class CreateTest extends AbstractTestCase
         $this->assertSame('2019-04-04 13:45', Carbon::createFromIsoFormat('YYYY-DDDD HH:mm', $date->isoFormat('YYYY-DDDD HH:mm'))->format('Y-m-d H:i'));
     }
 
+    #[DataProvider('dataForIsoFormatWithFractionalSeconds')]
+    public function testCreateFromIsoFormatWithFractionalSeconds(string $format, string $time, string $expected)
+    {
+        $this->assertSame($expected, Carbon::createFromIsoFormat($format, $time)->format('Y-m-d H:i:s.u P'));
+    }
+
+    public static function dataForIsoFormatWithFractionalSeconds(): array
+    {
+        return [
+            'S' => ['YYYY-MM-DD HH:mm:ss.S Z', '2019-04-04 13:07:09.1 +00:00', '2019-04-04 13:07:09.100000 +00:00'],
+            'SS' => ['YYYY-MM-DD HH:mm:ss.SS Z', '2019-04-04 13:07:09.12 +00:00', '2019-04-04 13:07:09.120000 +00:00'],
+            'SSS' => ['YYYY-MM-DD HH:mm:ss.SSS Z', '2019-04-04 13:07:09.123 +00:00', '2019-04-04 13:07:09.123000 +00:00'],
+            'SSS with leading zeros' => ['YYYY-MM-DD HH:mm:ss.SSS Z', '2019-04-04 13:07:09.007 +00:00', '2019-04-04 13:07:09.007000 +00:00'],
+            'SSS followed by the offset' => ['YYYY-MM-DD\\THH:mm:ss.SSSZ', '2019-04-04T13:07:09.123+02:00', '2019-04-04 13:07:09.123000 +02:00'],
+            'SSS without separator' => ['YYYYMMDDHHmmssSSS Z', '20190404130709123 +00:00', '2019-04-04 13:07:09.123000 +00:00'],
+            'SSSS' => ['YYYY-MM-DD HH:mm:ss.SSSS Z', '2019-04-04 13:07:09.1234 +00:00', '2019-04-04 13:07:09.123400 +00:00'],
+            'SSSSS' => ['YYYY-MM-DD HH:mm:ss.SSSSS Z', '2019-04-04 13:07:09.12345 +00:00', '2019-04-04 13:07:09.123450 +00:00'],
+            'SSSSSS' => ['YYYY-MM-DD HH:mm:ss.SSSSSS Z', '2019-04-04 13:07:09.123456 +00:00', '2019-04-04 13:07:09.123456 +00:00'],
+        ];
+    }
+
     public function testCreateFromIsoFormatException()
     {
         $this->expectExceptionObject(new InvalidArgumentException(
