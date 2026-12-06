@@ -24,7 +24,6 @@ use Closure;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
-use ReflectionClass;
 use ReflectionMethod;
 use Time\Duration;
 
@@ -481,11 +480,11 @@ trait Converter
     }
 
     /**
-     * Tells whether this class keeps Carbon's own isValid(), isoFormat() and the methods isoFormat()
-     * uses to build an ISO string. Only then can toISOString() format the date directly: a class
-     * overriding any of them gets its ISO string from isValid() and isoFormat(), so its own
-     * formatting still applies. The answer is cached per class by toISOString(),
-     * because reflection is too slow to run on every call.
+     * Tells whether this class keeps Carbon's own isValid() and the methods the default path of
+     * toISOString() calls. Only then can toISOString() format the date directly: a class
+     * overriding any of them gets its ISO string from the default path, so its overrides still apply.
+     * A method is Carbon's own when PHP provides it (no file) or when it is in Carbon's source directory.
+     * The answer is cached per class by toISOString(), because reflection is too slow to run on every call.
      */
     private static function hasDefaultIsoStringMethods(): bool
     {
@@ -493,10 +492,17 @@ trait Converter
             return false;
         }
 
-        $dateTraitFile = (new ReflectionClass(Date::class))->getFileName();
+        $carbonDirectory = \dirname(__DIR__).DIRECTORY_SEPARATOR;
 
-        return (new ReflectionMethod(static::class, 'isoFormat'))->getFileName() === $dateTraitFile
-            && (new ReflectionMethod(static::class, 'getIsoUnits'))->getFileName() === $dateTraitFile;
+        foreach (['isoFormat', 'getIsoUnits', 'rawFormat', 'avoidMutation', 'utc', 'setTimezone', 'getOffset'] as $method) {
+            $file = (new ReflectionMethod(static::class, $method))->getFileName();
+
+            if ($file !== false && !str_starts_with($file, $carbonDirectory)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

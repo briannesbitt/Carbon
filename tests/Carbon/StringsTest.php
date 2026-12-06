@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace Tests\Carbon;
 
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Carbon\Factory;
 use Carbon\Translator;
@@ -21,6 +22,7 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
+use ReflectionMethod;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Tests\AbstractTestCase;
 use Tests\Carbon\Fixtures\BadIsoCarbon;
@@ -125,6 +127,65 @@ class StringsTest extends AbstractTestCase
         };
 
         $this->assertNull($d->toJSON());
+    }
+
+    public function testToISOStringUsesFastPathForCarbonClasses()
+    {
+        // CarbonImmutable::setTimezone() is in CarbonImmutable.php and getOffset() comes from PHP:
+        // both must still count as Carbon's own methods.
+        foreach ([Carbon::class, CarbonImmutable::class, MyCarbon::class] as $class) {
+            $this->assertTrue(
+                (new ReflectionMethod($class, 'hasDefaultIsoStringMethods'))->invoke(null),
+                "$class should use the fast path of toISOString()",
+            );
+        }
+    }
+
+    public function testToISOStringUsesSubclassTimezoneConversion()
+    {
+        $utc = new class('2026-01-02 03:04:05.123456', 'UTC') extends Carbon {
+            public function utc(): static
+            {
+                return parent::utc()->startOfSecond();
+            }
+        };
+        $this->assertSame('2026-01-02T03:04:05.000000Z', $utc->toISOString());
+
+        $avoidMutation = new class('2026-01-02 03:04:05.123456', 'UTC') extends Carbon {
+            public function avoidMutation(): static
+            {
+                return parent::avoidMutation()->startOfSecond();
+            }
+        };
+        $this->assertSame('2026-01-02T03:04:05.000000Z', $avoidMutation->toISOString());
+
+        $setTimezone = new class('2026-01-02 03:04:05.123456', 'UTC') extends CarbonImmutable {
+            public function setTimezone(DateTimeZone|string|int $timeZone): static
+            {
+                return parent::setTimezone($timeZone)->startOfSecond();
+            }
+        };
+        $this->assertSame('2026-01-02T03:04:05.000000Z', $setTimezone->toISOString());
+
+        $getOffset = new class('2026-01-02 03:04:05.123456', 'Europe/Paris') extends Carbon {
+            public function getOffset(): int
+            {
+                return 0;
+            }
+        };
+        $this->assertSame('2026-01-02T02:04:05.123456Z', $getOffset->toISOString());
+    }
+
+    public function testToISOStringUsesSubclassRawFormat()
+    {
+        $d = new class('2026-01-02 03:04:05.123456', 'UTC') extends Carbon {
+            public function rawFormat(string $format): string
+            {
+                return $format === 'd' ? 'D'.parent::rawFormat('d') : parent::rawFormat($format);
+            }
+        };
+
+        $this->assertSame('2026-01-D02T03:04:05.123456Z', $d->toISOString());
     }
 
     public function testSetToStringFormatString()
