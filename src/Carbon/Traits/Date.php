@@ -2099,7 +2099,7 @@ trait Date
                 $originalFormat,
             ),
             'DDD' => 'dayOfYear',
-            'DDDD' => ['getPaddedUnit', ['dayOfYear', 3]],
+            'DDDD' => ['padUnit', ['dayOfYear', 3]],
             'DDDo' => ['ordinal', ['dayOfYear', 'DDD']],
             'e' => ['weekday', []],
             'E' => 'dayOfWeekIso',
@@ -2108,7 +2108,7 @@ trait Date
             'h' => ['rawFormat', ['g']],
             'hh' => ['rawFormat', ['h']],
             'k' => 'noZeroHour',
-            'kk' => ['getPaddedUnit', ['noZeroHour']],
+            'kk' => ['padUnit', ['noZeroHour']],
             'hmm' => ['rawFormat', ['gi']],
             'hmmss' => ['rawFormat', ['gis']],
             'Hmm' => ['rawFormat', ['Gi']],
@@ -2140,29 +2140,29 @@ trait Date
             'Q' => 'quarter',
             'Qo' => ['ordinal', ['quarter', 'M']],
             'G' => 'isoWeekYear',
-            'GG' => ['getPaddedUnit', ['isoWeekYear']],
-            'GGG' => ['getPaddedUnit', ['isoWeekYear', 3]],
-            'GGGG' => ['getPaddedUnit', ['isoWeekYear', 4]],
-            'GGGGG' => ['getPaddedUnit', ['isoWeekYear', 5]],
+            'GG' => ['padUnit', ['isoWeekYear']],
+            'GGG' => ['padUnit', ['isoWeekYear', 3]],
+            'GGGG' => ['padUnit', ['isoWeekYear', 4]],
+            'GGGGG' => ['padUnit', ['isoWeekYear', 5]],
             'g' => 'weekYear',
-            'gg' => ['getPaddedUnit', ['weekYear']],
-            'ggg' => ['getPaddedUnit', ['weekYear', 3]],
-            'gggg' => ['getPaddedUnit', ['weekYear', 4]],
-            'ggggg' => ['getPaddedUnit', ['weekYear', 5]],
+            'gg' => ['padUnit', ['weekYear']],
+            'ggg' => ['padUnit', ['weekYear', 3]],
+            'gggg' => ['padUnit', ['weekYear', 4]],
+            'ggggg' => ['padUnit', ['weekYear', 5]],
             'W' => 'isoWeek',
-            'WW' => ['getPaddedUnit', ['isoWeek']],
+            'WW' => ['padUnit', ['isoWeek']],
             'Wo' => ['ordinal', ['isoWeek', 'W']],
             'w' => 'week',
-            'ww' => ['getPaddedUnit', ['week']],
+            'ww' => ['padUnit', ['week']],
             'wo' => ['ordinal', ['week', 'w']],
             'x' => ['valueOf', []],
             'X' => 'timestamp',
             'Y' => 'year',
             'YY' => ['rawFormat', ['y']],
             'YYYY' => ['rawFormat', ['Y']],
-            'YYYYY' => ['getPaddedUnit', ['year', 5]],
-            'YYYYYY' => static fn (CarbonInterface $date) => ($date->year < 0 ? '' : '+').
-                $date->getPaddedUnit('year', 6),
+            'YYYYY' => ['padUnit', ['year', 5]],
+            'YYYYYY' => static fn (CarbonInterface $date) =>
+                $date->padUnit('year', 6, '+'),
             'N' => ['eraAbbr', []],
             'NN' => ['eraAbbr', []],
             'NNN' => ['eraAbbr', []],
@@ -2202,7 +2202,6 @@ trait Date
      */
     public function getPaddedUnit($unit, $length = 2, $padString = '0', $padType = STR_PAD_LEFT): string
     {
-        // Units are virtual properties: each read goes through __get() and formats the date again.
         $value = $this->$unit;
 
         return ($value < 0 ? '-' : '').str_pad((string) abs($value), $length, $padString, $padType);
@@ -3145,5 +3144,12 @@ trait Date
     private function setAnchorDayIfNotNull(?int $anchorDay): static
     {
         return $anchorDay === null ? $this : $this->setAnchorDay($anchorDay);
+    }
+
+    private function padUnit($unit, $length = 2, $positivePrefix = '', $padString = '0', $padType = STR_PAD_LEFT): string
+    {
+        $value = $this->$unit;
+
+        return ($value < 0 ? '-' : $positivePrefix).str_pad((string) abs($value), $length, $padString, $padType);
     }
 }

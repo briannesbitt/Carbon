@@ -53,14 +53,6 @@ class StringsTest extends AbstractTestCase
         };
         $this->assertSame('<1975-12-25T19:15:16.000000Z>', $format->toISOString());
 
-        $padding = new class('1975-12-25 14:15:16.123456') extends Carbon {
-            public function getPaddedUnit($unit, $length = 2, $padString = '0', $padType = STR_PAD_LEFT): string
-            {
-                return '#'.parent::getPaddedUnit($unit, $length, $padString, $padType);
-            }
-        };
-        $this->assertSame('#1975-12-25T19:15:#16.#123456Z', $padding->toISOString());
-
         $offset = new class('1975-12-25 14:15:16') extends Carbon {
             public function getOffsetString(string $separator = ':'): string
             {

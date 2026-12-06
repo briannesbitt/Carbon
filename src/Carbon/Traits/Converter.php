@@ -495,13 +495,8 @@ trait Converter
 
         $dateTraitFile = (new ReflectionClass(Date::class))->getFileName();
 
-        foreach (['isoFormat', 'getIsoUnits', 'getPaddedUnit'] as $method) {
-            if ((new ReflectionMethod(static::class, $method))->getFileName() !== $dateTraitFile) {
-                return false;
-            }
-        }
-
-        return true;
+        return (new ReflectionMethod(static::class, 'isoFormat'))->getFileName() === $dateTraitFile
+            && (new ReflectionMethod(static::class, 'getIsoUnits'))->getFileName() === $dateTraitFile;
     }
 
     /**
