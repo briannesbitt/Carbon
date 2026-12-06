@@ -108,6 +108,14 @@ $date->hour = '10';       // Carbon 2: sets 10h, Carbon 3: TypeError
 
 Cast such values before passing them: `$date->addDays((int) $_GET['days'])`.
 
+The `$time` argument of `createFromFormat()` and `rawCreateFromFormat()` is also documented as a string in Carbon 3, and `rawCreateFromFormat()` enforces that type natively. Cast integer input explicitly instead of relying on implicit coercion:
+
+```php{no-render}
+$date = Carbon::createFromFormat('Ym', (string) $yearMonth);
+```
+
+For example, this converts the integer `202401` to the string `"202401"` before parsing it with the `Ym` format.
+
 ### falsable => nullable
 
 `create`, `createFromFormat` , `createFromIsoFormat`, `createFromLocaleFormat` and `createFromLocaleIsoFormat` returned `Carbon|false`, it's now `Carbon|null` (unlocking `?->` chaining and `?? throw` error handling).
