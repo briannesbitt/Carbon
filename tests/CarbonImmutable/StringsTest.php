@@ -13,10 +13,12 @@ declare(strict_types=1);
 
 namespace Tests\CarbonImmutable;
 
+use Carbon\Carbon as CarbonMutable;
 use Carbon\CarbonImmutable as Carbon;
 use Carbon\CarbonInterface;
 use Carbon\FactoryImmutable;
 use Carbon\Translator;
+use Closure;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -32,6 +34,65 @@ class StringsTest extends AbstractTestCase
     {
         $d = Carbon::now();
         $this->assertSame(Carbon::now()->toDateTimeString(), ''.$d);
+    }
+
+    public function testToISOStringWithCustomIsoFormatting()
+    {
+        $units = new class('1975-12-25 14:15:16') extends Carbon {
+            public static function getIsoUnits(): array
+            {
+                return ['DD' => static fn (CarbonInterface $date) => 'D'.$date->day] + parent::getIsoUnits();
+            }
+        };
+        $this->assertSame('1975-12-D25T19:15:16.000000Z', $units->toISOString());
+        $this->assertSame('1975-12-D25T14:15:16.000000-05:00', $units->toISOString(true));
+
+        $format = new class('1975-12-25 14:15:16') extends Carbon {
+            public function isoFormat(string $format, ?string $originalFormat = null): string
+            {
+                return '<'.parent::isoFormat($format, $originalFormat).'>';
+            }
+        };
+        $this->assertSame('<1975-12-25T19:15:16.000000Z>', $format->toISOString());
+
+        $offset = new class('1975-12-25 14:15:16') extends Carbon {
+            public function getOffsetString(string $separator = ':'): string
+            {
+                return 'Z';
+            }
+        };
+        $this->assertSame('1975-12-25T14:15:16.000000Z', $offset->toISOString(true));
+    }
+
+    public function testIsoUnitsCanBeRunFromOutsideCarbon()
+    {
+        // Code outside Carbon that runs the units of the public getIsoUnits() itself.
+        $date = Carbon::create(12345, 6, 7, 8, 9, 10, 'UTC');
+
+        $this->assertSame('12345', $this->runIsoUnit(Carbon::getIsoUnits()['GGGG'], $date));
+    }
+
+    public function testIsoUnitsOfCarbonCanBeRunOnCarbonImmutable()
+    {
+        // Carbon and CarbonImmutable each have their own copy of the Date trait.
+        $date = Carbon::create(12345, 6, 7, 8, 9, 10, 'UTC');
+
+        $this->assertSame('+012345', $this->runIsoUnit(CarbonMutable::getIsoUnits()['YYYYYY'], $date));
+    }
+
+    public function testIsoUnitsCanBeRunFromSubclassScope()
+    {
+        // A subclass with its own isoFormat() that runs the units from the scope of the subclass.
+        $date = new class('2024-01-01') extends Carbon {
+            public function isoFormat(string $format, ?string $originalFormat = null): string
+            {
+                $unit = static::getIsoUnits()[$format];
+
+                return $unit instanceof Closure ? $unit($this) : $this->{$unit[0]}(...$unit[1]);
+            }
+        };
+
+        $this->assertSame('2024', $date->isoFormat('GGGG'));
     }
 
     public function testSetToStringFormatString()
@@ -467,5 +528,21 @@ class StringsTest extends AbstractTestCase
         $this->assertSame('America/New_York', $date->translatedFormat('e'));
         $this->assertSame('-04:00', $date->translatedFormat('p'));
         $this->assertSame('Z', Carbon::parse('2024-03-15 14:30:45', 'UTC')->translatedFormat('p'));
+    }
+
+    /**
+     * Runs a unit of getIsoUnits() the way isoFormat() does, but from the scope of this test.
+     */
+    private function runIsoUnit(array|string|Closure $unit, CarbonInterface $date): string
+    {
+        if ($unit instanceof Closure) {
+            return (string) $unit($date);
+        }
+
+        if (\is_array($unit)) {
+            return (string) $date->{$unit[0]}(...$unit[1]);
+        }
+
+        return (string) $date->$unit;
     }
 }

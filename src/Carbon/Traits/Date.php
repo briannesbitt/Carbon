@@ -2099,7 +2099,7 @@ trait Date
                 $originalFormat,
             ),
             'DDD' => 'dayOfYear',
-            'DDDD' => ['getPaddedUnit', ['dayOfYear', 3]],
+            'DDDD' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->dayOfYear, 3),
             'DDDo' => ['ordinal', ['dayOfYear', 'DDD']],
             'e' => ['weekday', []],
             'E' => 'dayOfWeekIso',
@@ -2108,7 +2108,7 @@ trait Date
             'h' => ['rawFormat', ['g']],
             'hh' => ['rawFormat', ['h']],
             'k' => 'noZeroHour',
-            'kk' => ['getPaddedUnit', ['noZeroHour']],
+            'kk' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->noZeroHour, 2),
             'hmm' => ['rawFormat', ['gi']],
             'hmmss' => ['rawFormat', ['gis']],
             'Hmm' => ['rawFormat', ['Gi']],
@@ -2118,16 +2118,16 @@ trait Date
             'a' => 'meridiem',
             'A' => 'upperMeridiem',
             's' => 'second',
-            'ss' => ['getPaddedUnit', ['second']],
-            'S' => static fn (CarbonInterface $date) => (string) floor($date->micro / 100000),
-            'SS' => static fn (CarbonInterface $date) => self::floorZeroPad($date->micro / 10000, 2),
-            'SSS' => static fn (CarbonInterface $date) => self::floorZeroPad($date->micro / 1000, 3),
-            'SSSS' => static fn (CarbonInterface $date) => self::floorZeroPad($date->micro / 100, 4),
-            'SSSSS' => static fn (CarbonInterface $date) => self::floorZeroPad($date->micro / 10, 5),
-            'SSSSSS' => ['getPaddedUnit', ['micro', 6]],
-            'SSSSSSS' => static fn (CarbonInterface $date) => self::floorZeroPad($date->micro * 10, 7),
-            'SSSSSSSS' => static fn (CarbonInterface $date) => self::floorZeroPad($date->micro * 100, 8),
-            'SSSSSSSSS' => static fn (CarbonInterface $date) => self::floorZeroPad($date->micro * 1000, 9),
+            'ss' => ['rawFormat', ['s']],
+            'S' => static fn (CarbonInterface $date) => substr($date->rawFormat('u'), 0, 1),
+            'SS' => static fn (CarbonInterface $date) => substr($date->rawFormat('u'), 0, 2),
+            'SSS' => ['rawFormat', ['v']],
+            'SSSS' => static fn (CarbonInterface $date) => substr($date->rawFormat('u'), 0, 4),
+            'SSSSS' => static fn (CarbonInterface $date) => substr($date->rawFormat('u'), 0, 5),
+            'SSSSSS' => ['rawFormat', ['u']],
+            'SSSSSSS' => ['rawFormat', ['u0']],
+            'SSSSSSSS' => ['rawFormat', ['u00']],
+            'SSSSSSSSS' => ['rawFormat', ['u000']],
             'M' => 'month',
             'MM' => ['rawFormat', ['m']],
             'MMM' => static fn (CarbonInterface $date, $originalFormat = null) => $date->getTranslatedShortMonthName(
@@ -2140,29 +2140,29 @@ trait Date
             'Q' => 'quarter',
             'Qo' => ['ordinal', ['quarter', 'M']],
             'G' => 'isoWeekYear',
-            'GG' => ['getPaddedUnit', ['isoWeekYear']],
-            'GGG' => ['getPaddedUnit', ['isoWeekYear', 3]],
-            'GGGG' => ['getPaddedUnit', ['isoWeekYear', 4]],
-            'GGGGG' => ['getPaddedUnit', ['isoWeekYear', 5]],
+            'GG' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeekYear, 2),
+            'GGG' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeekYear, 3),
+            'GGGG' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeekYear, 4),
+            'GGGGG' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeekYear, 5),
             'g' => 'weekYear',
-            'gg' => ['getPaddedUnit', ['weekYear']],
-            'ggg' => ['getPaddedUnit', ['weekYear', 3]],
-            'gggg' => ['getPaddedUnit', ['weekYear', 4]],
-            'ggggg' => ['getPaddedUnit', ['weekYear', 5]],
+            'gg' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->weekYear, 2),
+            'ggg' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->weekYear, 3),
+            'gggg' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->weekYear, 4),
+            'ggggg' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->weekYear, 5),
             'W' => 'isoWeek',
-            'WW' => ['getPaddedUnit', ['isoWeek']],
+            'WW' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeek, 2),
             'Wo' => ['ordinal', ['isoWeek', 'W']],
             'w' => 'week',
-            'ww' => ['getPaddedUnit', ['week']],
+            'ww' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->week, 2),
             'wo' => ['ordinal', ['week', 'w']],
             'x' => ['valueOf', []],
             'X' => 'timestamp',
             'Y' => 'year',
             'YY' => ['rawFormat', ['y']],
-            'YYYY' => ['getPaddedUnit', ['year', 4]],
-            'YYYYY' => ['getPaddedUnit', ['year', 5]],
+            'YYYY' => ['rawFormat', ['Y']],
+            'YYYYY' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->year, 5),
             'YYYYYY' => static fn (CarbonInterface $date) => ($date->year < 0 ? '' : '+').
-                $date->getPaddedUnit('year', 6),
+                self::zeroPadSigned($date->year, 6),
             'N' => ['eraAbbr', []],
             'NN' => ['eraAbbr', []],
             'NNN' => ['eraAbbr', []],
@@ -2202,7 +2202,9 @@ trait Date
      */
     public function getPaddedUnit($unit, $length = 2, $padString = '0', $padType = STR_PAD_LEFT): string
     {
-        return ($this->$unit < 0 ? '-' : '').str_pad((string) abs($this->$unit), $length, $padString, $padType);
+        $value = $this->$unit;
+
+        return ($value < 0 ? '-' : '').str_pad((string) abs($value), $length, $padString, $padType);
     }
 
     /**
@@ -2571,13 +2573,16 @@ trait Date
      */
     public function getOffsetString(string $separator = ':'): string
     {
-        $second = $this->getOffset();
-        $symbol = $second < 0 ? '-' : '+';
-        $minute = abs($second) / static::SECONDS_PER_MINUTE;
-        $hour = self::floorZeroPad($minute / static::MINUTES_PER_HOUR, 2);
-        $minute = self::floorZeroPad(((int) $minute) % static::MINUTES_PER_HOUR, 2);
+        $seconds = $this->getOffset();
+        $minutes = intdiv(abs($seconds), static::SECONDS_PER_MINUTE);
 
-        return "$symbol$hour$separator$minute";
+        return \sprintf(
+            '%s%02d%s%02d',
+            $seconds < 0 ? '-' : '+',
+            intdiv($minutes, static::MINUTES_PER_HOUR),
+            $separator,
+            $minutes % static::MINUTES_PER_HOUR,
+        );
     }
 
     /**
@@ -3115,11 +3120,6 @@ trait Date
 
             return $this->executeCallable($macro, ...$parameters);
         });
-    }
-
-    private static function floorZeroPad(int|float $value, int $length): string
-    {
-        return str_pad((string) floor($value), $length, '0', STR_PAD_LEFT);
     }
 
     private static function zeroPadSigned(int $value, int $length): string
