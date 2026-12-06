@@ -2099,7 +2099,7 @@ trait Date
                 $originalFormat,
             ),
             'DDD' => 'dayOfYear',
-            'DDDD' => ['padUnit', ['dayOfYear', 3]],
+            'DDDD' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->dayOfYear, 3),
             'DDDo' => ['ordinal', ['dayOfYear', 'DDD']],
             'e' => ['weekday', []],
             'E' => 'dayOfWeekIso',
@@ -2108,7 +2108,7 @@ trait Date
             'h' => ['rawFormat', ['g']],
             'hh' => ['rawFormat', ['h']],
             'k' => 'noZeroHour',
-            'kk' => ['padUnit', ['noZeroHour']],
+            'kk' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->noZeroHour, 2),
             'hmm' => ['rawFormat', ['gi']],
             'hmmss' => ['rawFormat', ['gis']],
             'Hmm' => ['rawFormat', ['Gi']],
@@ -2140,29 +2140,29 @@ trait Date
             'Q' => 'quarter',
             'Qo' => ['ordinal', ['quarter', 'M']],
             'G' => 'isoWeekYear',
-            'GG' => ['padUnit', ['isoWeekYear']],
-            'GGG' => ['padUnit', ['isoWeekYear', 3]],
-            'GGGG' => ['padUnit', ['isoWeekYear', 4]],
-            'GGGGG' => ['padUnit', ['isoWeekYear', 5]],
+            'GG' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeekYear, 2),
+            'GGG' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeekYear, 3),
+            'GGGG' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeekYear, 4),
+            'GGGGG' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeekYear, 5),
             'g' => 'weekYear',
-            'gg' => ['padUnit', ['weekYear']],
-            'ggg' => ['padUnit', ['weekYear', 3]],
-            'gggg' => ['padUnit', ['weekYear', 4]],
-            'ggggg' => ['padUnit', ['weekYear', 5]],
+            'gg' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->weekYear, 2),
+            'ggg' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->weekYear, 3),
+            'gggg' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->weekYear, 4),
+            'ggggg' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->weekYear, 5),
             'W' => 'isoWeek',
-            'WW' => ['padUnit', ['isoWeek']],
+            'WW' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeek, 2),
             'Wo' => ['ordinal', ['isoWeek', 'W']],
             'w' => 'week',
-            'ww' => ['padUnit', ['week']],
+            'ww' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->week, 2),
             'wo' => ['ordinal', ['week', 'w']],
             'x' => ['valueOf', []],
             'X' => 'timestamp',
             'Y' => 'year',
             'YY' => ['rawFormat', ['y']],
             'YYYY' => ['rawFormat', ['Y']],
-            'YYYYY' => ['padUnit', ['year', 5]],
-            'YYYYYY' => static fn (CarbonInterface $date) =>
-                $date->padUnit('year', 6, '+'),
+            'YYYYY' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->year, 5),
+            'YYYYYY' => static fn (CarbonInterface $date) => ($date->year < 0 ? '' : '+').
+                self::zeroPadSigned($date->year, 6),
             'N' => ['eraAbbr', []],
             'NN' => ['eraAbbr', []],
             'NNN' => ['eraAbbr', []],
@@ -3144,12 +3144,5 @@ trait Date
     private function setAnchorDayIfNotNull(?int $anchorDay): static
     {
         return $anchorDay === null ? $this : $this->setAnchorDay($anchorDay);
-    }
-
-    private function padUnit($unit, $length = 2, $positivePrefix = '', $padString = '0', $padType = STR_PAD_LEFT): string
-    {
-        $value = $this->$unit;
-
-        return ($value < 0 ? '-' : $positivePrefix).str_pad((string) abs($value), $length, $padString, $padType);
     }
 }
