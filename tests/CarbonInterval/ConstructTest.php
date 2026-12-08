@@ -413,6 +413,24 @@ class ConstructTest extends AbstractTestCase
         $this->assertSame(3000.0, CarbonInterval::make('3 millennia')->totalYears);
     }
 
+    public function testMakeBareUnitNames()
+    {
+        $this->assertCarbonInterval(CarbonInterval::make('year'), 1, 0, 0, 0, 0, 0);
+        $this->assertCarbonInterval(CarbonInterval::make('months'), 0, 1, 0, 0, 0, 0);
+        $this->assertCarbonInterval(CarbonInterval::make('Day'), 0, 0, 1, 0, 0, 0);
+        $this->assertCarbonInterval(CarbonInterval::make('hour'), 0, 0, 0, 1, 0, 0);
+        $this->assertCarbonInterval(CarbonInterval::make('minute'), 0, 0, 0, 0, 1, 0);
+        $this->assertCarbonInterval(CarbonInterval::make('second'), 0, 0, 0, 0, 0, 1);
+
+        $this->assertSame(7.0, CarbonInterval::make('week')->totalDays);
+        $this->assertSame(1.0, CarbonInterval::make('millisecond')->totalMilliseconds);
+        $this->assertSame(1.0, CarbonInterval::make('microseconds')->totalMicroseconds);
+        $this->assertSame(3.0, CarbonInterval::make('quarter')->totalMonths);
+        $this->assertSame(10.0, CarbonInterval::make('decades')->totalYears);
+        $this->assertSame(100.0, CarbonInterval::make('centuries')->totalYears);
+        $this->assertSame(1000.0, CarbonInterval::make('millennium')->totalYears);
+    }
+
     public function testBadFormats()
     {
         $this->expectExceptionObject(new Exception('PT1999999999999.5.5H+85M'));
