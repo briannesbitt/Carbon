@@ -15,6 +15,7 @@ namespace Tests\CarbonInterval;
 
 use Carbon\CarbonInterval;
 use Carbon\Exceptions\InvalidIntervalException;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\AbstractTestCase;
 use Time\Duration;
 
