@@ -62,7 +62,7 @@ final class DurationConverter
 
         return self::createDurationFromSeconds(
             (($interval->h * UnitValue::MINUTES_PER_HOUR) + $interval->i) * UnitValue::SECONDS_PER_MINUTE + $interval->s,
-            (int) ($interval->f * 1_000_000_000),
+            (int) round($interval->f * UnitValue::MICROSECONDS_PER_SECOND) * 1000,
             (bool) $interval->invert,
         );
     }

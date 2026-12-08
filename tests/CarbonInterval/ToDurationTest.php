@@ -15,6 +15,7 @@ namespace Tests\CarbonInterval;
 
 use Carbon\CarbonInterval;
 use Carbon\Exceptions\InvalidIntervalException;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\AbstractTestCase;
 use Time\Duration;
 
@@ -30,12 +31,20 @@ class ToDurationTest extends AbstractTestCase
         $this->assertFalse($duration->negative);
     }
 
-    public function testConvertMicrosecondsToDurationNanoseconds()
+    #[TestWith([
+        500_000,
+        500_000_000,
+    ])]
+    #[TestWith([
+        65,
+        65_000,
+    ])]
+    public function testConvertMicrosecondsToDurationNanoseconds(int $microseconds, int $nanoseconds)
     {
-        $duration = CarbonInterval::seconds(1)->microseconds(500000)->toDuration();
+        $duration = CarbonInterval::seconds(1)->microseconds($microseconds)->toDuration();
 
         $this->assertSame(1, $duration->seconds);
-        $this->assertSame(500000000, $duration->nanoseconds);
+        $this->assertSame($nanoseconds, $duration->nanoseconds);
         $this->assertFalse($duration->negative);
     }
 

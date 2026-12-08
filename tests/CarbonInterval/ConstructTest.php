@@ -277,6 +277,15 @@ class ConstructTest extends AbstractTestCase
         $this->assertSame(1, $ci->microseconds);
     }
 
+    public function testConstructPreservesMicrosecondPrecision()
+    {
+        $this->assertSame('249', CarbonInterval::microseconds(249)->format('%f'));
+        $this->assertSame('-249', CarbonInterval::microseconds(-249)->format('%f'));
+        $this->assertSame('249', CarbonInterval::create(microseconds: 249)->format('%f'));
+        $this->assertSame('1.000249', (new CarbonInterval('PT1.000249S'))->format('%s.%F'));
+        $this->assertSame('249', CarbonInterval::microseconds(249.5)->format('%f'));
+    }
+
     public function testYearsAndHours()
     {
         $ci = new CarbonInterval(5, 0, 0, 0, 3, 0, 0);
@@ -304,6 +313,17 @@ class ConstructTest extends AbstractTestCase
         $this->assertInstanceOfCarbonInterval($ci);
         $this->assertCarbonInterval($ci, 2, 1, 5, 22, 33, 44);
         $this->assertFalse($ci->days);
+    }
+
+    public function testCopyPreservesMicrosecondPrecision()
+    {
+        $native = DateInterval::createFromDateString('249 microseconds');
+
+        $this->assertSame('249', (new CarbonInterval($native))->format('%f'));
+        $this->assertSame('249', CarbonInterval::instance($native)->format('%f'));
+        $this->assertSame('249', CarbonInterval::make(CarbonInterval::microseconds(249))->format('%f'));
+        $this->assertSame('249', CarbonInterval::createFromDateString('249 microseconds')->format('%f'));
+        $this->assertSame('249', CarbonInterval::microseconds(249)->toDateInterval()->format('%f'));
     }
 
     public function testInstanceWithSkipCopy()

@@ -523,6 +523,15 @@ class CreateTest extends AbstractTestCase
         $this->assertSame('2024-01-05 00:00:00 Australia/Melbourne', $period->getEndDate()->format('Y-m-d H:i:s e'));
     }
 
+    public function testCreateWithIntervalPreservesMicrosecondPrecision()
+    {
+        $periodClass = static::$periodClass;
+        $start = CarbonImmutable::parse('2026-01-01 00:00:00', 'UTC');
+        $period = $periodClass::create($start, CarbonInterval::microseconds(249), 2);
+
+        $this->assertSame('00:00:00.000249', $period->last()->format('H:i:s.u'));
+    }
+
     public function testCreateWithIntervalInFromStringFormat()
     {
         $periodClass = static::$periodClass;
