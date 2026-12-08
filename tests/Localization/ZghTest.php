@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Tests\Localization;
 
+use Carbon\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('localization')]
@@ -228,4 +229,15 @@ class ZghTest extends LocalizationTestCase
         // CarbonInterval::create('P1DT3H')->forHumans(true)
         '1 ⵓ 3 ⵜ',
     ];
+
+    public function testTranslateWithSlashInRegExp(): void
+    {
+        // zgh diff_today_regexp contains a bare "/" (ⴰⵙⵙ ⴰ/ⴰⴷ)
+        $this->assertSame('today 10:00', Carbon::translateTimeString('ⴰⵙⵙ ⴰ/ⴰⴷ ⴳ 10:00', 'zgh', 'en'));
+        $this->assertSame('2026-01-01', Carbon::translateTimeString('2026-01-01', 'zgh', 'en'));
+        $this->assertSame(
+            '2026-01-01 00:00:00',
+            Carbon::parseFromLocale('2026-01-01', 'zgh')->format('Y-m-d H:i:s'),
+        );
+    }
 }

@@ -41,7 +41,7 @@ return [
     'before' => ':time ⴷⴰⵜ',
     'diff_now' => 'ⴰⴷⵡⴰⵍⵉ',
     'diff_today' => 'ⴰⵙⵙ',
-    'diff_today_regexp' => 'ⴰⵙⵙ(?:\\s+ⴰ/ⴰⴷ)?(?:\\s+ⴳ)?',
+    'diff_today_regexp' => 'ⴰⵙⵙ(?:\\s+ⴰ\\/ⴰⴷ)?(?:\\s+ⴳ)?',
     'diff_yesterday' => 'ⴰⵙⵙⵏⵏⴰⵟ',
     'diff_yesterday_regexp' => 'ⴰⵙⵙⵏⵏⴰⵟ(?:\\s+ⴳ)?',
     'diff_tomorrow' => 'ⴰⵙⴽⴽⴰ',
