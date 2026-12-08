@@ -43,6 +43,7 @@ class SubTest extends AbstractTestCase
         $this->assertSame(1973, Carbon::createFromDate(1975)->subtract(2, Unit::Year)->year);
         $this->assertSame(1973, Carbon::createFromDate(1975)->subtract(Unit::Year, 2)->year);
         $this->assertSame(1973, Carbon::createFromDate(1975)->subtract('2 years')->year);
+        $this->assertSame(1974, Carbon::createFromDate(1975)->subtract('year')->year);
         $lastNegated = null;
         $this->assertSame(1973, Carbon::createFromDate(1975)->subtract(
             function (DateTime $date, bool $negated = false) use (&$lastNegated): DateTime {

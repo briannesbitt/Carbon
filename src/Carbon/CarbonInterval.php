@@ -1322,6 +1322,14 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
             return static::fromString($interval);
         }
 
+        // A bare unit name ("year", "months", ...) is not a valid relative date
+        // string for PHP, but it can only mean a single unit in this context.
+        $unit = Unit::tryFrom(CarbonImmutable::singularUnit($interval));
+
+        if ($unit !== null) {
+            return static::fromString('1 '.$unit->value);
+        }
+
         $intervalInstance = static::createFromDateString($interval);
 
         return $intervalInstance->isEmpty() ? null : $intervalInstance;
