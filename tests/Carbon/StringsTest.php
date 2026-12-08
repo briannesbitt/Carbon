@@ -22,6 +22,7 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
+use ReflectionException;
 use ReflectionMethod;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Tests\AbstractTestCase;
@@ -468,6 +469,32 @@ class StringsTest extends AbstractTestCase
             '年-0075月04日02 [YYYY] 06000007',
             $date->isoFormat('\\年YYYY月MM日DD [\\[YYYY\\]] ssSSSSSS'),
         );
+    }
+
+    public function testIsoFormatWithPropertyUnits()
+    {
+        // The unit D is mapped to a property name, so isoFormat() reads it through __get().
+        $d = new class('2026-01-02 03:04:05', 'UTC') extends Carbon {
+            public static function getIsoUnits(): array
+            {
+                return ['D' => 'custom'] + parent::getIsoUnits();
+            }
+        };
+
+        // The getter throws UnknownGetterException: the unit is printed as is.
+        $this->assertSame('D', $d->isoFormat('D'));
+
+        // The getter returns a value: the value is printed.
+        $d->settings(['macros' => ['getCustom' => static fn () => 'value']]);
+        $this->assertSame('value', $d->isoFormat('D'));
+
+        // The getter returns null: the unit is printed as is.
+        $d->settings(['macros' => ['getCustom' => static fn () => null]]);
+        $this->assertSame('D', $d->isoFormat('D'));
+
+        // The getter throws ReflectionException: the unit is printed as is.
+        $d->settings(['macros' => ['getCustom' => static fn () => throw new ReflectionException('Broken getter')]]);
+        $this->assertSame('D', $d->isoFormat('D'));
     }
 
     public function testIsoFormatEras()

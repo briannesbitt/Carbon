@@ -2413,7 +2413,12 @@ trait Date
                         $sequence = '';
                     }
                 } elseif (\is_string($sequence)) {
-                    $sequence = $this->$sequence ?? $code;
+                    // Same result as `$this->$sequence ?? $code`, without running the getter twice (__isset() and __get()).
+                    try {
+                        $sequence = $this->__get($sequence) ?? $code;
+                    } catch (UnknownGetterException | ReflectionException) {
+                        $sequence = $code;
+                    }
                 }
 
                 $result .= $sequence;
