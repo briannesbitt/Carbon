@@ -157,8 +157,16 @@ trait Options
             'localFormatFunction' => 'formatFunction',
         ];
 
+        // On dates, locale and tzName are magic properties: read them directly rather than through
+        // __isset() and __get(). CarbonInterval and CarbonPeriod share this trait and keep the property read.
+        $isDate = $this instanceof CarbonInterface;
+
         foreach ($map as $property => $key) {
-            $value = $this->$property ?? null;
+            $value = match ($property) {
+                'locale' => $isDate ? $this->getTranslatorLocale() : ($this->locale ?? null),
+                'tzName' => $isDate ? $this->getTimezone()->getName() : ($this->tzName ?? null),
+                default => $this->$property ?? null,
+            };
 
             if ($value !== null && ($key !== 'locale' || $value !== 'en' || $this->localTranslator)) {
                 $settings[$key] = $value;
