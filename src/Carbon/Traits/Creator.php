@@ -156,6 +156,9 @@ trait Creator
                 unset($settings['locale']);
             }
 
+            // The timezone is already set above; applying it again would only shift to the same zone.
+            unset($settings['timezone']);
+
             $instance->settings($settings);
         }
 

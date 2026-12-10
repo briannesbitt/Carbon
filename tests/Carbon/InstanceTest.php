@@ -16,6 +16,7 @@ namespace Tests\Carbon;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Carbon\Factory;
 use DateTime;
 use DateTimeZone;
 use InvalidArgumentException;
@@ -172,5 +173,64 @@ class InstanceTest extends AbstractTestCase
         $this->assertInstanceOf(DateTime::class, $casted);
         $this->assertSame(42, $casted->foo());
         $this->assertSame('2017-06-27', $casted->format('Y-m-d'));
+    }
+
+    public function testInstanceFromOtherCarbonClassKeepsTimezoneLocaleAndSettings()
+    {
+        foreach (['Asia/Kathmandu', '+05:45', 'EST'] as $timezone) {
+            $date = Carbon::create(1975, 5, 21, 22, 32, 11.123456, $timezone)
+                ->locale('fr_CA')
+                ->settings(['monthOverflow' => false, 'toStringFormat' => 'Y-m-d']);
+
+            $immutable = CarbonImmutable::instance($date);
+
+            $this->assertSame($date->format('Y-m-d H:i:s.u e'), $immutable->format('Y-m-d H:i:s.u e'));
+            $this->assertSame($timezone, $immutable->tzName);
+            $this->assertSame('fr_CA', $immutable->locale);
+            $this->assertSame('1975-05-21', (string) $immutable);
+            $this->assertSame($date->getSettings(), $immutable->getSettings());
+            $this->assertSame($date->getSettings(), $immutable->toMutable()->getSettings());
+        }
+    }
+
+    public function testGetSettingsReadsLocaleAndTimezone()
+    {
+        $date = Carbon::create(1975, 5, 21, 22, 32, 11, 'America/Vancouver')->locale('de')->settings(['strictMode' => false]);
+
+        $this->assertSame(['strictMode' => false, 'locale' => 'de', 'timezone' => 'America/Vancouver'], $date->getSettings());
+
+        Carbon::setLocale('fr');
+
+        try {
+            $global = Carbon::create(1975, 5, 21, 22, 32, 11, 'UTC');
+
+            $this->assertSame(['locale' => 'fr', 'timezone' => 'UTC'], $global->getSettings());
+            $this->assertSame('fr', CarbonImmutable::instance($global)->locale);
+        } finally {
+            Carbon::setLocale('en');
+        }
+    }
+
+    public function testInstanceFromOtherCarbonClassKeepsInstantInRepeatedHour()
+    {
+        // 02:30 happens twice in Europe/Amsterdam on 2026-10-25: first at +02:00, then at +01:00.
+        foreach (['2026-10-25 00:30:00', '2026-10-25 01:30:00'] as $utc) {
+            $immutable = CarbonImmutable::parse($utc, 'UTC')->setTimezone('Europe/Amsterdam');
+            $mutable = Carbon::instance($immutable);
+
+            $this->assertSame($immutable->format('Y-m-d H:i:s P e'), $mutable->format('Y-m-d H:i:s P e'));
+            $this->assertSame($immutable->getTimestamp(), $mutable->getTimestamp());
+            $this->assertSame($mutable->format('Y-m-d H:i:s P e'), $mutable->toImmutable()->format('Y-m-d H:i:s P e'));
+        }
+    }
+
+    public function testInstanceFromOtherCarbonClassKeepsFactoryTimezone()
+    {
+        $factory = new Factory(['timezone' => 'America/Toronto']);
+        $date = $factory->parse('2026-01-01 12:00:00');
+
+        foreach ([CarbonImmutable::instance($date), $date->toImmutable(), Carbon::instance($date->toImmutable())] as $copy) {
+            $this->assertSame('2026-01-01 12:00:00 -05:00 America/Toronto', $copy->format('Y-m-d H:i:s P e'));
+        }
     }
 }
