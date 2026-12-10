@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace Tests\Localization;
 
+use Carbon\Carbon;
+use Carbon\CarbonInterval;
+use Carbon\CarbonPeriod;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('localization')]
@@ -228,4 +231,52 @@ class KoTest extends LocalizationTestCase
         // CarbonInterval::create('P1DT3H')->forHumans(true)
         '1일 3시간',
     ];
+
+    public function testSubSecondUnits()
+    {
+        $this->assertSame(
+            '2초 5밀리초',
+            CarbonInterval::seconds(2)->milliseconds(5)->forHumans(['minimumUnit' => 'ms']),
+        );
+        $this->assertSame(
+            '1밀리초',
+            CarbonInterval::milliseconds(1)->forHumans(['minimumUnit' => 'ms', 'aUnit' => true]),
+        );
+        $this->assertSame(
+            '5ms',
+            CarbonInterval::milliseconds(5)->forHumans(['minimumUnit' => 'ms', 'short' => true]),
+        );
+        $this->assertSame(
+            '250마이크로초',
+            CarbonInterval::microseconds(250)->forHumans(['minimumUnit' => 'µs']),
+        );
+        $this->assertSame(
+            '250µs',
+            CarbonInterval::microseconds(250)->forHumans(['minimumUnit' => 'µs', 'short' => true]),
+        );
+    }
+
+    public function testTwoDayWords()
+    {
+        $options = ['options' => Carbon::ONE_DAY_WORDS | Carbon::TWO_DAY_WORDS];
+
+        $this->assertSame('그저께', Carbon::now()->subDays(2)->diffForHumans($options));
+        $this->assertSame('모레', Carbon::now()->addDays(2)->diffForHumans($options));
+    }
+
+    public function testPeriod()
+    {
+        $this->assertSame(
+            '4회 1주마다 2012-07-01 12:00:00부터',
+            (string) (CarbonPeriod::create('R4/2012-07-01T12:00:00/P7D')),
+        );
+        $this->assertSame(
+            '1회 2시간마다 2012-07-01부터',
+            (string) (CarbonPeriod::create('2012-07-01', '2 hours', 1)),
+        );
+        $this->assertSame(
+            '1주마다 2012-07-01부터 2012-07-31까지',
+            (string) (CarbonPeriod::create('2012-07-01', '1 week', '2012-07-31')),
+        );
+    }
 }
