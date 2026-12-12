@@ -21,6 +21,7 @@ use DateTime;
 use DateTimeZone;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\AbstractTestCase;
 
 class CreateTest extends AbstractTestCase
@@ -243,6 +244,20 @@ class CreateTest extends AbstractTestCase
         $date = Carbon::parseFromLocale('завтра', 'ru');
 
         $this->assertSame('2021-01-27 00:00:00', $date->format('Y-m-d H:i:s'));
+    }
+
+    #[TestWith(['ca', '5 de març de 2026'])]
+    #[TestWith(['es', '5 de marzo de 2026'])]
+    #[TestWith(['es', 'jueves, 5 de marzo de 2026 15:04', '2026-03-05 15:04'])]
+    #[TestWith(['es', 'jueves 5 de marzo', '2026-03-05 00:00'])]
+    #[TestWith(['es', 'primer lunes de marzo de 2026', '2026-03-02 00:00'])]
+    #[TestWith(['gl', '5 de marzo de 2026'])]
+    #[TestWith(['pt_BR', '5 de março de 2026 15:04', '2026-03-05 15:04'])]
+    public function testParseFromLocaleWithWordsBetweenDayMonthAndYear(string $locale, string $time, string $expected = '2026-03-05 00:00')
+    {
+        Carbon::setTestNow('2026-01-26 00:00:00');
+
+        $this->assertSame($expected, Carbon::parseFromLocale($time, $locale)->format('Y-m-d H:i'));
     }
 
     public function testParseFromLocaleWithDayNameAndMonthName()
