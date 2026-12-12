@@ -347,18 +347,14 @@ trait Localization
         $dayNameCount = $mode & CarbonInterface::TRANSLATE_DAYS ? 2 * static::DAYS_PER_WEEK : 0;
         // Try the longest names first, so a name is not read as a shorter one it starts with
         $names = \array_slice($fromTranslations, 0, $monthNameCount + $dayNameCount);
-        usort($names, static fn (string $a, string $b): int => \strlen($b) <=> \strlen($a));
+        $length = static fn (string $name): int => \strlen(str_replace('\\.?', '', $name));
+        usort($names, static fn (string $left, string $right): int => $length($right) <=> $length($left));
         $words = array_merge($names, \array_slice($fromTranslations, \count($names)));
-        // A date that starts with a full numeric date (2026-03-05) can only have a day name
-        $firstNumberOffset = preg_match('/^\D*\d(?!\d*([-.\/])\d+\1\d)/', $timeString, $match)
-            ? \strlen($match[0]) // -1 to remove the first digit, +1 to add the extra wrapping spaced added just below
-            : INF;
-
         $subject = " $timeString ";
 
         return substr(preg_replace_callback(
             '/(?<=[\d\s+.\/,_-])('.implode('|', $words).')(?=[\d\s+.\/,_-])/iu',
-            function ($match) use ($fromTranslations, $toTranslations, $monthNameCount, $dayNameCount, $firstNumberOffset, $subject) {
+            function ($match) use ($fromTranslations, $toTranslations, $monthNameCount, $dayNameCount, $subject) {
                 /**
                  * @var non-empty-string $chunk
                  * @var int<0, max>      $offset
@@ -380,8 +376,9 @@ trait Localization
                 }
 
                 if ($indexes !== []) {
-                    // Before the first number in the string, prefer day names over month names
-                    $bestIndexes = \count($indexes) > 1 && $offset < $firstNumberOffset
+                    // A name is a month if it follows the day of the month, otherwise prefer day names over month names
+                    $isMonthName = preg_match('/(?<![\w:.\/-])\d{1,2}(?:[\s.,\/-]+|\s+(?:of|de)\s+)$/i', substr($subject, 0, $offset));
+                    $bestIndexes = \count($indexes) > 1 && !$isMonthName
                         ? array_values(array_filter($indexes, static fn ($index) => $index >= $monthNameCount))
                         : [];
                     $index = $bestIndexes[0] ?? $indexes[0];

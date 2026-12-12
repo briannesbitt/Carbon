@@ -262,10 +262,22 @@ class CreateTest extends AbstractTestCase
     #[TestWith(['it', '7 mar 2026'])]
     #[TestWith(['it', '7 mar 2026 15:04', '2026-03-07 15:04'])]
     #[TestWith(['it', '2026-03-10 mar', '2026-03-10 00:00'])]
+    #[TestWith(['es_UY', '7 mar. 2026'])]
+    #[TestWith(['es_SV', 'sáb. 7 mar. 2026'])]
     #[TestWith(['lu', 'Lum 8 Lus 2026', '2026-03-08 00:00'])]
     public function testParseFromLocaleWithMonthNameThatIsAlsoDayName(string $locale, string $time, string $expected = '2026-03-07 00:00')
     {
         $this->assertSame($expected, Carbon::parseFromLocale($time, $locale)->format('Y-m-d H:i'));
+    }
+
+    #[TestWith(['es', '13 ene. 2026, mar.'])]
+    #[TestWith(['it', '13 gen 2026, mar'])]
+    #[TestWith(['it', '2026-01-13 mar'])]
+    #[TestWith(['it', '15:04 mar 2026-01-13'])]
+    #[TestWith(['it', '15:04 mar 13 gen 2026'])]
+    public function testParseFromLocaleWithDayNameThatIsAlsoMonthName(string $locale, string $time)
+    {
+        $this->assertSame('2026-01-13', Carbon::parseFromLocale($time, $locale)->format('Y-m-d'));
     }
 
     #[TestWith(['az', 'bazar ertəsi 9 fevral 2026', '2026-02-09'])]
