@@ -23,6 +23,7 @@ use DateTimeZone;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\AbstractTestCase;
 
 class CreateTest extends AbstractTestCase
@@ -548,6 +549,44 @@ class CreateTest extends AbstractTestCase
         $date = Carbon::createFromLocaleIsoFormat('llll', 'fr_CA', 'mar. 24 juil. 2018 08:34');
 
         $this->assertSame('2018-07-24 08:34', $date->format('Y-m-d H:i'));
+    }
+
+    public function testCreateFromIsoFormatWithTextBetweenBrackets()
+    {
+        foreach ([
+            ['!YYYY-MM-DD[T]HH:mm', '2026-03-05T15:04'],
+            ['![Day] D [of] MMMM, YYYY [at] H:mm', 'Day 5 of March, 2026 at 15:04'],
+            ['![LLLL] YYYY-MM-DD H:mm', 'LLLL 2026-03-05 15:04'],
+            ['![Ny] y N MM DD H:mm', 'Ny 2026 AD 03 05 15:04'],
+            ['![*?+!|#\\]\\\\] YYYY-MM-DD H:mm', '*?+!|#]\\ 2026-03-05 15:04'],
+            ['!D [März, 三月] YYYY-MM H:mm', '5 März, 三月 2026-03 15:04'],
+            ['!YYYY-MM-DD[] H:mm', '2026-03-05 15:04'],
+            ['!\\[YYYY-MM-DD\\] H:mm', '[2026-03-05] 15:04'],
+        ] as [$format, $time]) {
+            $date = Carbon::createFromIsoFormat($format, $time);
+
+            $this->assertSame('2026-03-05 15:04', $date->format('Y-m-d H:i'), $format);
+            $this->assertSame($time, $date->isoFormat(substr($format, 1)), $format);
+        }
+
+        $this->expectException(InvalidFormatException::class);
+
+        Carbon::createFromIsoFormat('!YYYY [of] MM', '2026 or 03');
+    }
+
+    #[TestWith(['ca', 'dijous 5 de març de 2026 a les 15:04'])]
+    #[TestWith(['da', 'torsdag d. 5. marts 2026 kl. 15:04'])]
+    #[TestWith(['es', 'jueves, 5 de marzo de 2026 15:04'])]
+    #[TestWith(['es_MX', 'jueves, 5 de marzo de 2026 15:04'])]
+    #[TestWith(['lv', '2026. gada 5. marts, 15:04'])]
+    #[TestWith(['nb', 'torsdag 5. mars 2026 kl. 15:04'])]
+    #[TestWith(['sv', 'torsdag 5 mars 2026 kl. 15:04'])]
+    public function testCreateFromLocaleIsoFormatWithWordsInLocaleFormat(string $locale, string $time)
+    {
+        $date = Carbon::createFromLocaleIsoFormat('!LLLL', $locale, $time);
+
+        $this->assertSame('2026-03-05 15:04', $date->format('Y-m-d H:i'));
+        $this->assertSame($time, $date->locale($locale)->isoFormat('LLLL'));
     }
 
     public static function dataForLocales(): array

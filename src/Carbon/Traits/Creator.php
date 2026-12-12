@@ -821,7 +821,7 @@ trait Creator
      */
     private static function expandIsoLocaleFormats(string $format, ?string $locale, ?TranslatorInterface $translator = null): string
     {
-        return preg_replace_callback('/(?<!\\\\)(\\\\{2})*(LTS|LT|[Ll]{1,4})/', function ($match) use ($locale, $translator) {
+        return self::escapeIsoFormatText(preg_replace_callback('/(?<!\\\\)(\\\\{2})*(LTS|LT|[Ll]{1,4})/', function ($match) use ($locale, $translator) {
             [$code] = $match;
 
             static $formats = null;
@@ -844,7 +844,21 @@ trait Creator
                 static fn (array $code) => mb_substr($code[0], 1),
                 $formats[strtoupper($code)] ?? '',
             );
-        }, $format);
+        }, self::escapeIsoFormatText($format)));
+    }
+
+    /**
+     * Replace the text between brackets of an ISO format with the same text escaped with backslashes.
+     */
+    private static function escapeIsoFormatText(string $format): string
+    {
+        return preg_replace_callback(
+            '/\\\\.|\[((?:\\\\.|[^]\\\\])*)]/s',
+            static fn (array $match) => isset($match[1])
+                ? preg_replace('/\\\\?(.)/su', '\\\\$1', $match[1]) ?? $match[0]
+                : $match[0],
+            $format,
+        );
     }
 
     /**
@@ -911,12 +925,21 @@ trait Creator
      */
     public static function createFromLocaleIsoFormat(string $format, string $locale, string $time, $timezone = null): ?static
     {
-        $tokens = preg_replace('/\\\\./su', '', self::expandIsoLocaleFormats($format, $locale));
-        $translatedTime = static::translateTimeString(
-            $time,
-            $locale,
-            static::DEFAULT_LOCALE,
-            self::getNamesTranslationMode($tokens, '/M{3}/', '/d{2}/'),
+        $format = self::expandIsoLocaleFormats($format, $locale);
+        $tokens = preg_replace('/\\\\./su', '', $format);
+        $mode = self::getNamesTranslationMode($tokens, '/M{3}/', '/d{2}/');
+        $translatedTime = static::translateTimeString($time, $locale, static::DEFAULT_LOCALE, $mode);
+
+        // Words of the escaped text are translated in $translatedTime too
+        $format = preg_replace_callback(
+            '/(?:\\\\[a-zA-Z])+/',
+            static fn (array $match) => preg_replace('/[a-zA-Z]/', '\\\\$0', static::translateTimeString(
+                str_replace('\\', '', $match[0]),
+                $locale,
+                static::DEFAULT_LOCALE,
+                $mode,
+            )),
+            $format,
         );
 
         try {
