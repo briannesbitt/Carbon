@@ -21,6 +21,7 @@ use DateTime;
 use DateTimeZone;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\AbstractTestCase;
 
 class CreateTest extends AbstractTestCase
@@ -254,6 +255,28 @@ class CreateTest extends AbstractTestCase
         $date = Carbon::parseFromLocale('mar 21 avr 26 00:00', 'fr');
 
         $this->assertSame('2026-04-21 00:00:00', $date->format('Y-m-d H:i:s'));
+    }
+
+    #[TestWith(['es', '7 mar. 2026'])]
+    #[TestWith(['es', 'sáb. 7 mar. 2026'])]
+    #[TestWith(['it', '7 mar 2026'])]
+    #[TestWith(['it', '7 mar 2026 15:04', '2026-03-07 15:04'])]
+    #[TestWith(['it', '2026-03-10 mar', '2026-03-10 00:00'])]
+    #[TestWith(['lu', 'Lum 8 Lus 2026', '2026-03-08 00:00'])]
+    public function testParseFromLocaleWithMonthNameThatIsAlsoDayName(string $locale, string $time, string $expected = '2026-03-07 00:00')
+    {
+        $this->assertSame($expected, Carbon::parseFromLocale($time, $locale)->format('Y-m-d H:i'));
+    }
+
+    #[TestWith(['az', 'bazar ertəsi 9 fevral 2026', '2026-02-09'])]
+    #[TestWith(['pt', 'segunda-feira, 9 fevereiro 2026', '2026-02-09'])]
+    #[TestWith(['pt_BR', 'quinta-feira, 5 março 2026', '2026-03-05'])]
+    #[TestWith(['uk', 'п’ятниця 20 березня 2026', '2026-03-20'])]
+    #[TestWith(['uk', 'п\'ятниця 20 березня 2026', '2026-03-20'])]
+    #[TestWith(['vi', '11 tháng 12 2026', '2026-12-11'])]
+    public function testParseFromLocaleWithNameThatContainsAnotherWord(string $locale, string $time, string $expected)
+    {
+        $this->assertSame($expected, Carbon::parseFromLocale($time, $locale)->format('Y-m-d'));
     }
 
     public function testParseFromLocaleWithDefaultLocale()
