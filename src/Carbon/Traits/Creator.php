@@ -241,6 +241,10 @@ trait Creator
     ): static {
         $text = static::translateTimeString($time, $locale, static::DEFAULT_LOCALE);
 
+        // "5 de marzo de 2026" is translated to "5 of March of 2026", but PHP only reads "5 March 2026"
+        $month = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
+        $text = preg_replace("/(?<=\d) (?:of|de) (?=$month\b)|\b$month\K (?:of|de) (?=\d{4}\b)/i", ' ', $text);
+
         return static::rawParse(str_replace("'", '', $text), $timezone);
     }
 
