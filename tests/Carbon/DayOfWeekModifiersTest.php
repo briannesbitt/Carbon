@@ -187,6 +187,15 @@ class DayOfWeekModifiersTest extends AbstractTestCase
         $this->assertCarbon($d, 1975, 12, 26, 0, 0, 0);
     }
 
+    public function testNthWeekdayIgnoresCustomStringFormat(): void
+    {
+        $date = Carbon::create(2024, 8, 20, 13, 15, 45)->settings(['toStringFormat' => 'd/m/Y']);
+
+        $this->assertCarbon($date->copy()->nthOfMonth(2, Carbon::MONDAY), 2024, 8, 12, 0, 0, 0);
+        $this->assertCarbon($date->copy()->nthOfQuarter(2, Carbon::MONDAY), 2024, 7, 8, 0, 0, 0);
+        $this->assertCarbon($date->nthOfYear(2, Carbon::MONDAY), 2024, 1, 8, 0, 0, 0);
+    }
+
     public function testNthOfMonthOutsideScope()
     {
         $this->assertFalse(Carbon::createFromDate(1975, 12, 5)->nthOfMonth(6, Carbon::MONDAY));
