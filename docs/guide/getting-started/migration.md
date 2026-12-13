@@ -104,9 +104,13 @@ $date->add('day', '2');   // Carbon 2: adds 2 days, Carbon 3: TypeError
 $date->setYear('2025');   // Carbon 2: sets 2025, Carbon 3: TypeError
 $date->month('3');        // Carbon 2: sets March, Carbon 3: TypeError
 $date->hour = '10';       // Carbon 2: sets 10h, Carbon 3: TypeError
+
+Carbon::createFromFormat('!Ym', 202612);
+// Carbon 2: create an instance of December 1st 2026
+// Carbon 3: TypeError
 ```
 
-Cast such values before passing them: `$date->addDays((int) $_GET['days'])`.
+Cast such values before passing them: `$date->addDays((int) $_GET['days'])`, `Carbon::createFromFormat('!Ym', (string) $yearMonth)`.
 
 ### falsable => nullable
 
