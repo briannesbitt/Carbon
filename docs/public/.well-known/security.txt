@@ -1,4 +1,4 @@
-Contact: https://tidelift.com/security
+Contact: https://github.com/CarbonPHP/carbon/security
 Expires: 2027-07-15T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://carbon.nesbot.com/.well-known/security.txt

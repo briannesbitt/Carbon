@@ -72,11 +72,11 @@ function get_all_backers(): array
         'isActive' => true,
         'totalAmountDonated' => 1000,
         'currency' => 'USD',
-        'lastTransactionAt' => CarbonImmutable::now()->format('Y-m-d').' 02:00',
+        'lastTransactionAt' => '2026-12-01 02:00',
         'lastTransactionAmount' => 25,
         'profile' => 'https://tidelift.com/',
         'name' => 'Tidelift',
-        'description' => 'Get professional support for Carbon',
+        'description' => 'Tidelift',
         'image' => '/sponsors/tidelift-brand.png',
         'website' => 'https://tidelift.com/subscription/pkg/packagist-nesbot-carbon?utm_source=packagist-nesbot-carbon&utm_medium=referral&utm_campaign=docs',
     ];
