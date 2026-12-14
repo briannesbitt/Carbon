@@ -2,8 +2,9 @@
 
 ## Issue Contributions
 
-Please report any security issue using [Tidelift security contact](https://tidelift.com/security).
-Tidelift will coordinate the fix and disclosure.
+Please report any security issue creating [a new advisory on GitHub](https://github.com/CarbonPHP/carbon/security/advisories/new).
+We'll coordinate the fix and disclosure.
+
 Please don't disclose security bugs publicly until they have been handled by us.
 
 For any other bug or issue, please click this link and follow the template:
