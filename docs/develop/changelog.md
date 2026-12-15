@@ -4,6 +4,31 @@
 
 ## Version 3.x
 
+### 3.15.2 (2 December 2026)
+* CVE-2026-140253 CarbonInterval::fromString() takes quadratic time in the number of parts (CPU exhaustion from a long duration string) by @localhost8080 in https://github.com/CarbonPHP/carbon/security/advisories/GHSA-5m4p-gmwq-gpww
+* CVE-2026-141398 isoFormat() and translatedFormat() take quadratic time in the length of the format string by @localhost8080 in https://github.com/CarbonPHP/carbon/security/advisories/GHSA-2v85-79j8-g549
+* Update timezones in tests by @kylekatarnls in https://github.com/CarbonPHP/carbon/pull/160
+* Update dev dependencies by @kylekatarnls in https://github.com/CarbonPHP/carbon/pull/161
+* Fix docblocks that cause false positives in static analysis of subclasses by @alies-dev in https://github.com/CarbonPHP/carbon/pull/162
+* Fix timezone tests for America/Vancouver staying on UTC-7 by @mattiasgeniar in https://github.com/CarbonPHP/carbon/pull/164
+* Add a static cache for translation file include by @kylekatarnls in https://github.com/CarbonPHP/carbon/pull/167
+* Drop an assertion that cannot run after the expected exception by @dylanpulver in https://github.com/briannesbitt/Carbon/pull/3403
+* fix: support fractional timezone hour offsets by @pcbeingused33 in https://github.com/briannesbitt/Carbon/pull/3406
+* Read numeric Japanese and Korean dates from locale by @b84330808 in https://github.com/briannesbitt/Carbon/pull/3404
+* Fix lookalike letters from another alphabet in sh and mk by @bardrop in https://github.com/briannesbitt/Carbon/pull/3409
+* Read Chinese, Japanese and Korean units in parseFromLocale by @b84330808 in https://github.com/briannesbitt/Carbon/pull/3410
+* Fix millisUntil() and microsUntil() by @NotAFlightRisk in https://github.com/briannesbitt/Carbon/pull/3411
+
+#### New Contributors
+* @alies-dev made their first contribution in https://github.com/CarbonPHP/carbon/pull/162
+* @mattiasgeniar made their first contribution in https://github.com/CarbonPHP/carbon/pull/164
+* @pcbeingused33 made their first contribution in https://github.com/briannesbitt/Carbon/pull/3406
+* @b84330808 made their first contribution in https://github.com/briannesbitt/Carbon/pull/3404
+* @bardrop made their first contribution in https://github.com/briannesbitt/Carbon/pull/3409
+* @NotAFlightRisk made their first contribution in https://github.com/briannesbitt/Carbon/pull/3411
+
+**Full Changelog**: https://github.com/CarbonPHP/carbon/compare/3.15.1...3.15.2
+
 ### 3.15.1 (25 October 2026)
 * Fix Russian millisecond and microsecond plural forms by @smotim in https://github.com/CarbonPHP/carbon/pull/158
 * Fix Arabic plural forms for counts above 100 by @123mousab in https://github.com/briannesbitt/Carbon/pull/3397
