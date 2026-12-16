@@ -358,6 +358,12 @@ abstract class LocalizationTestCase extends AbstractTestCase
                     $test = str_replace('{class}', $class, $test);
                     $result = eval("use Carbon\CarbonInterval; return $test;");
                     $expected = static::CASES[$index];
+                    if (\is_array($expected)) {
+                        // An indexed meridiem from a fallback locale takes precedence over a callback.
+                        $hasIndexedMeridiem = $class::getTranslationMessageWith($class::getTranslator(), 'meridiem.0', null, '') !== '';
+                        $expected = $expected[$hasIndexedMeridiem ? 0 : 1];
+                    }
+
                     $locale = static::LOCALE;
                     $key = preg_replace('/^([^_]+)_.*$/', '$1', static::LOCALE);
                     if (isset(static::LOCALES[$key])) {

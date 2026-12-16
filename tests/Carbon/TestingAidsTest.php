@@ -245,7 +245,8 @@ class TestingAidsTest extends AbstractTestCase
         $this->assertSame('2013-09-01T10:20:30-07:00', Carbon::createFromFormat('H:i:s', '10:20:30')->toIso8601String());
 
         // Custom timezone.
-        $this->assertSame('2013-09-01T10:20:00+03:00', Carbon::createFromFormat('H:i e', '10:20 Europe/Kiev')->toIso8601String());
+        $kyiv = $this->firstValidTimezoneAmong(['Europe/Kyiv', 'Europe/Kiev'])->getName();
+        $this->assertSame('2013-09-01T10:20:00+03:00', Carbon::createFromFormat('H:i e', '10:20 '.$kyiv)->toIso8601String());
         $this->assertSame('2013-09-01T10:20:00+01:00', Carbon::createFromFormat('H:i', '10:20', 'Europe/London')->toIso8601String());
         $this->assertSame('2013-09-01T11:30:00+07:00', Carbon::createFromFormat('H:i:s e', '11:30:00+07:00')->toIso8601String());
         $this->assertSame('2013-09-01T11:30:00+05:00', Carbon::createFromFormat('H:i:s', '11:30:00', '+05:00')->toIso8601String());
@@ -298,23 +299,15 @@ class TestingAidsTest extends AbstractTestCase
 
     public function testSetTestNow()
     {
-        Carbon::setTestNow(null);
-        $n1 = Carbon::now();
-        $n2 = Carbon::now();
+        foreach ([null, false] as $reset) {
+            Carbon::setTestNow('2013-09-01 10:20:30.654321');
+            $testNow = Carbon::getTestNow();
+            $this->assertEquals($testNow, Carbon::now());
 
-        $this->assertTrue($n2 > $n1);
-
-        Carbon::setTestNow('2013-09-01 10:20:30.654321');
-        $n1 = Carbon::now();
-        $n2 = Carbon::now();
-
-        $this->assertFalse($n2 > $n1);
-
-        Carbon::setTestNow(false);
-        $n1 = Carbon::now();
-        $n2 = Carbon::now();
-
-        $this->assertTrue($n2 > $n1);
+            Carbon::setTestNow($reset);
+            $this->assertFalse(Carbon::hasTestNow());
+            $this->assertNotEquals($testNow, Carbon::now());
+        }
     }
 
     public function testWithTestNow()
