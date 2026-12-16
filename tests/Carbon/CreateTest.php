@@ -389,6 +389,25 @@ class CreateTest extends AbstractTestCase
         $this->assertSame('2026-03-22', Carbon::parseFromLocale('日曜日', 'ja', 'UTC')->addWeek()->format('Y-m-d'));
     }
 
+    public function testParseFromLocaleWithApostropheInDayOrMonthName()
+    {
+        $date = Carbon::parseFromLocale('п’ятниця 5 січня 2024', 'uk');
+
+        $this->assertSame('2024-01-05', $date->format('Y-m-d'));
+
+        $date = Carbon::parseFromLocale("п'ятниця 5 січня 2024", 'uk');
+
+        $this->assertSame('2024-01-05', $date->format('Y-m-d'));
+
+        $date = Carbon::createFromLocaleIsoFormat('dddd D MMMM YYYY', 'uk', 'п’ятниця 5 січня 2024');
+
+        $this->assertSame('2024-01-05', $date->format('Y-m-d'));
+
+        $date = Carbon::parseFromLocale('31 d’octòbre 2024', 'oc');
+
+        $this->assertSame('2024-10-31', $date->format('Y-m-d'));
+    }
+
     public function testCreateFromLocaleFormat()
     {
         $date = Carbon::createFromLocaleFormat('Y M d H,i,s', 'zh_CN', '2019 四月 4 12,04,21');

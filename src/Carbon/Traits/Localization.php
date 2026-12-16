@@ -274,7 +274,8 @@ trait Localization
             if ($key === 'from') {
                 $processList = static fn (array $list): array => array_map(
                     static fn (string $words): string => implode('|', array_map(
-                        static fn (string $word): string => preg_quote($word, '/'),
+                        // Standardize apostrophe the same way as in the time string
+                        static fn (string $word): string => preg_quote(strtr($word, ['’' => "'"]), '/'),
                         explode('|', $words),
                     )),
                     $list,
