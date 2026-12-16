@@ -560,6 +560,12 @@ class CarbonPeriod extends DatePeriodBase implements Countable, JsonSerializable
      */
     protected static function addMissingParts(string $source, string $target): string
     {
+        // A date never needs more than a few dozen characters; a longer target would only
+        // build a pattern PCRE refuses to compile, emitting a warning on the way.
+        if (\strlen($target) > 255) {
+            return $target;
+        }
+
         $pattern = '/'.preg_replace('/\d+/', '[0-9]+', preg_quote($target, '/')).'$/';
 
         $result = preg_replace($pattern, $target, $source, 1, $count);

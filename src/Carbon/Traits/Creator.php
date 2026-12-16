@@ -583,10 +583,15 @@ trait Creator
             preg_match('/(?<!\\\\)(?:\\\\{2})*(a|A)/', $format, $aMatches, PREG_OFFSET_CAPTURE) &&
             preg_match('/(?<!\\\\)(?:\\\\{2})*(h|g|H|G)/', $format, $hMatches, PREG_OFFSET_CAPTURE) &&
             $aMatches[1][1] < $hMatches[1][1] &&
-            preg_match('/(am|pm|AM|PM)/', $time)
+            preg_match('/am|pm|AM|PM/', $time, $meridiemMatches, PREG_OFFSET_CAPTURE)
         ) {
-            $format = preg_replace('/^(.*)(?<!\\\\)((?:\\\\{2})*)(a|A)(.*)$/U', '$1$2$4 $3', $format);
-            $time = preg_replace('/^(.*)(am|pm|AM|PM)(.*)$/U', '$1$3 $2', $time);
+            // Move the first meridiem token after the hour in both the format and the input.
+            // Offsets are used rather than "^(.*)...(.*)$" patterns: on a long input those
+            // exhaust pcre.backtrack_limit and preg_replace() returns null.
+            [$meridiemLetter, $letterOffset] = $aMatches[1];
+            $format = substr($format, 0, $letterOffset).substr($format, $letterOffset + 1).' '.$meridiemLetter;
+            [$meridiem, $meridiemOffset] = $meridiemMatches[0];
+            $time = substr($time, 0, $meridiemOffset).substr($time, $meridiemOffset + \strlen($meridiem)).' '.$meridiem;
         }
 
         if ($timezone === false) {
