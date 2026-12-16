@@ -19,6 +19,14 @@ use Tests\AbstractTestCase;
 
 class LocaleFormatsTest extends AbstractTestCase
 {
+    public function testTurkishOrdinalsEndingInForty(): void
+    {
+        $date = Carbon::parse('2025-01-01')->locale('tr');
+
+        $this->assertSame("40'ıncı", $date->dayOfYear(40)->ordinal('dayOfYear'));
+        $this->assertSame("140'ıncı", $date->dayOfYear(140)->ordinal('dayOfYear'));
+    }
+
     public function testFormatsHaveNoCldrOnlyLetters()
     {
         $invalid = [];
