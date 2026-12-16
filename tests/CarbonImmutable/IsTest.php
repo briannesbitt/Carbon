@@ -20,6 +20,7 @@ use DateInterval;
 use DateTime;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 use stdClass;
 use Tests\AbstractTestCase;
 use TypeError;
@@ -1060,9 +1061,23 @@ class IsTest extends AbstractTestCase
         $this->assertTrue(Carbon::hasFormat('2012-12-04 22:59.32130', 'Y-m-d H:s.vi'));
     }
 
+    #[RequiresPhp('>=8.2.0')]
+    public function testHasFormatWithExpandedYears()
+    {
+        $this->assertTrue(Carbon::hasFormat('+2024-03-05', 'X-m-d'));
+        $this->assertTrue(Carbon::hasFormat('-0043-03-05', 'X-m-d'));
+        $this->assertTrue(Carbon::hasFormat('+12024-03-05', 'X-m-d'));
+        $this->assertTrue(Carbon::hasFormat('2024-03-05', 'x-m-d'));
+        $this->assertTrue(Carbon::hasFormat('+12024-03-05', 'x-m-d'));
+        $this->assertTrue(Carbon::canBeCreatedFromFormat('+2024-03-05', 'X-m-d'));
+
+        $this->assertFalse(Carbon::hasFormat('2024-03-05', 'X-m-d'));
+        $this->assertFalse(Carbon::hasFormat('204-03-05', 'x-m-d'));
+    }
+
     public static function dataForFormatLetters(): array
     {
-        return [
+        $letters = [
             'd' => ['d'],
             'D' => ['D'],
             'j' => ['j'],
@@ -1102,6 +1117,14 @@ class IsTest extends AbstractTestCase
             'c' => ['c'],
             'r' => ['r'],
         ];
+
+        if (PHP_VERSION_ID >= 8_02_00) {
+            // Expanded years, available as format characters since PHP 8.2.
+            $letters['X'] = ['X'];
+            $letters['x'] = ['x'];
+        }
+
+        return $letters;
     }
 
     #[DataProvider('dataForFormatLetters')]
