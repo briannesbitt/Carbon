@@ -2586,18 +2586,21 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
             $factor = -$factor;
         }
 
-        $yearPart = (int) floor($this->years * $factor); // Split calculation to prevent imprecision
+        $years = $this->years * $factor;
+        $yearPart = (int) $years; // Split calculation to prevent imprecision
+        $remainder = 0;
 
         if ($yearPart) {
-            $this->years -= $yearPart / $factor;
+            $this->years = 0;
+            $remainder = ($years - $yearPart) * static::create(1)->totalMicroseconds;
         }
 
-        return $this->copyProperties(
-            static::create($yearPart)
-                ->microseconds(abs($this->totalMicroseconds) * $factor)
-                ->cascade(),
-            true,
-        );
+        $sign = $this->invert ? self::NEGATIVE : self::POSITIVE;
+        $result = static::create($yearPart)
+            ->microseconds(round($this->totalMicroseconds * $sign * $factor + $remainder))
+            ->cascade();
+
+        return $this->copyProperties($result->invert($this->invert !== $result->invert));
     }
 
     /**

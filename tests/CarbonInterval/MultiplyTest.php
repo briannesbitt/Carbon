@@ -39,7 +39,7 @@ class MultiplyTest extends AbstractTestCase
     public function testMultiplyLessThanOne()
     {
         $ci = CarbonInterval::create(4, 3, 2, 5, 5, 10, 11)->multiply(0.333);
-        $this->assertCarbonInterval($ci, 1, 1, 6, 8, 53, 51);
+        $this->assertCarbonInterval($ci, 1, 5, 5, 22, 8, 43);
     }
 
     public function testMultiplyZero()
@@ -62,5 +62,49 @@ class MultiplyTest extends AbstractTestCase
         $ci->multiply(-1);
         $this->assertCarbonInterval($ci, 4, 3, 19, 5, 10, 11);
         $this->assertSame(0, $ci->invert);
+    }
+
+    public function testMultiplyKeepsPartOfYear()
+    {
+        $ci = CarbonInterval::year()->multiply(1.5);
+        $this->assertCarbonInterval($ci, 1, 6, 0, 0, 0, 0);
+
+        $ci = CarbonInterval::years(3)->multiply(-1.5);
+        $this->assertCarbonInterval($ci, 4, 6, 0, 0, 0, 0);
+        $this->assertSame(1, $ci->invert);
+    }
+
+    public function testMultiplyNegativeValues()
+    {
+        $ci = CarbonInterval::hours(-3)->multiply(2);
+        $this->assertCarbonInterval($ci, 0, 0, 0, 6, 0, 0);
+        $this->assertSame(1, $ci->invert);
+
+        $ci = CarbonInterval::hours(-3)->multiply(-2);
+        $this->assertCarbonInterval($ci, 0, 0, 0, 6, 0, 0);
+        $this->assertSame(0, $ci->invert);
+
+        $ci = CarbonInterval::hours(-3)->invert()->multiply(2);
+        $this->assertCarbonInterval($ci, 0, 0, 0, 6, 0, 0);
+        $this->assertSame(0, $ci->invert);
+
+        $ci = CarbonInterval::years(-2)->multiply(2);
+        $this->assertCarbonInterval($ci, 4, 0, 0, 0, 0, 0);
+        $this->assertSame(1, $ci->invert);
+    }
+
+    public function testMultiplyMixedSigns()
+    {
+        $ci = CarbonInterval::day()->subHours(30)->multiply(2);
+        $this->assertCarbonInterval($ci, 0, 0, 0, 12, 0, 0);
+        $this->assertSame(1, $ci->invert);
+
+        $ci = CarbonInterval::days(-1)->addHours(30)->multiply(2);
+        $this->assertCarbonInterval($ci, 0, 0, 0, 12, 0, 0);
+        $this->assertSame(0, $ci->invert);
+
+        $ci = CarbonInterval::years(2)->subMonths(30)->multiply(2);
+        $this->assertCarbonInterval($ci, 1, 0, 0, 0, 0, 0);
+        $this->assertSame(1, $ci->invert);
     }
 }
