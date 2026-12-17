@@ -4,6 +4,50 @@
 
 ## Version 3.x
 
+### 3.16.0 (17 December 2026)
+* Give the CI workflows a read-only GITHUB_TOKEN by @localhost8080 in https://github.com/CarbonPHP/carbon/pull/174
+* Use static return type in CarbonImmutable modifier annotations by @whoalin1 in https://github.com/CarbonPHP/carbon/pull/172
+* Improve toISOString() performance (so toJSON as well, and default stringification) of CarbonInterval by @kylekatarnls in https://github.com/CarbonPHP/carbon/pull/181
+* fix(performance): serialization optimizations by @CoolGoose in https://github.com/CarbonPHP/carbon/pull/177
+* Read each isoFormat() unit once by @g4lb in https://github.com/CarbonPHP/carbon/pull/178
+* Skip unnecessary regexes in createFromFormat() by @binaryfire in https://github.com/CarbonPHP/carbon/pull/179
+* #168 Preserve microsecond precision in CarbonInterval by @ZainnQureshii in https://github.com/CarbonPHP/carbon/pull/170
+* Accept bare unit names as single-unit intervals by @whoalin1 in https://github.com/CarbonPHP/carbon/pull/184
+* Optimize toString() by using rawFormat() directly by @bsulyan in https://github.com/CarbonPHP/carbon/pull/183
+* Escape slash in diff_today_regexp for Tamazight (zgh) by @kylekatarnls in https://github.com/CarbonPHP/carbon/pull/186
+* Add Korean (ko) sub-second units, two-day words and period wording by @wonjangcloud9 in https://github.com/CarbonPHP/carbon/pull/188
+* Speed up instance() between Carbon classes by @barryvdh in https://github.com/CarbonPHP/carbon/pull/187
+* Read dates like "5 de marzo de 2026" in parseFromLocale() by @skybleak333 in https://github.com/CarbonPHP/carbon/pull/193
+* Use GitHub as the default way to create security advisory by @kylekatarnls in https://github.com/CarbonPHP/carbon/pull/196
+* Read numeric strings in scientific notation as one number in createFromTimestamp() by @localhost8080 in https://github.com/CarbonPHP/carbon/pull/175
+* Report oversized or malformed input through Carbon exceptions instead of TypeError, ValueError or a PHP warning by @localhost8080 in https://github.com/CarbonPHP/carbon/pull/176
+* Fix unserialization of CarbonPeriodImmutable losing its options by @kian0417 in https://github.com/CarbonPHP/carbon/pull/180
+* Revert forgotten reference in laravel.master.multi-tester.yml by @kylekatarnls in https://github.com/CarbonPHP/carbon/pull/201
+* Fix betweenIncluded() and isLongIsoYear() doc examples by @NotAFlightRisk in https://github.com/briannesbitt/Carbon/pull/3417
+* Read fractional seconds in createFromIsoFormat() by @Asimmirzac in https://github.com/briannesbitt/Carbon/pull/3415
+* Fix hasFormat() with the expanded year formats X and x by @farisbasha in https://github.com/briannesbitt/Carbon/pull/3418
+* Fix Turkish ordinal suffixes for numbers ending in 40 by @ozhantr in https://github.com/briannesbitt/Carbon/pull/3425
+* Fix first day of week for ar_AE by @taza-ae in https://github.com/briannesbitt/Carbon/pull/3420
+
+#### New Contributors
+* @localhost8080 made their first contribution in https://github.com/CarbonPHP/carbon/pull/174
+* @whoalin1 made their first contribution in https://github.com/CarbonPHP/carbon/pull/172
+* @CoolGoose made their first contribution in https://github.com/CarbonPHP/carbon/pull/177
+* @g4lb made their first contribution in https://github.com/CarbonPHP/carbon/pull/178
+* @binaryfire made their first contribution in https://github.com/CarbonPHP/carbon/pull/179
+* @ZainnQureshii made their first contribution in https://github.com/CarbonPHP/carbon/pull/170
+* @bsulyan made their first contribution in https://github.com/CarbonPHP/carbon/pull/183
+* @wonjangcloud9 made their first contribution in https://github.com/CarbonPHP/carbon/pull/188
+* @barryvdh made their first contribution in https://github.com/CarbonPHP/carbon/pull/187
+* @skybleak333 made their first contribution in https://github.com/CarbonPHP/carbon/pull/193
+* @kian0417 made their first contribution in https://github.com/CarbonPHP/carbon/pull/180
+* @Asimmirzac made their first contribution in https://github.com/briannesbitt/Carbon/pull/3415
+* @farisbasha made their first contribution in https://github.com/briannesbitt/Carbon/pull/3418
+* @ozhantr made their first contribution in https://github.com/briannesbitt/Carbon/pull/3425
+* @taza-ae made their first contribution in https://github.com/briannesbitt/Carbon/pull/3420
+
+**Full Changelog**: https://github.com/CarbonPHP/carbon/compare/3.15.2...3.16.0
+
 ### 3.15.2 (2 December 2026)
 * CVE-2026-140253 CarbonInterval::fromString() takes quadratic time in the number of parts (CPU exhaustion from a long duration string) by @localhost8080 in https://github.com/CarbonPHP/carbon/security/advisories/GHSA-5m4p-gmwq-gpww
 * CVE-2026-141398 isoFormat() and translatedFormat() take quadratic time in the length of the format string by @localhost8080 in https://github.com/CarbonPHP/carbon/security/advisories/GHSA-2v85-79j8-g549
