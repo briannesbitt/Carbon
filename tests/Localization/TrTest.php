@@ -171,7 +171,7 @@ class TrTest extends LocalizationTestCase
 
         // Carbon::parse('2018-02-09 00:00:00')->isoFormat('DDDo')
         // '40th',
-        '40',
+        '40\'ıncı',
 
         // Carbon::parse('2018-02-10 00:00:00')->isoFormat('DDDo')
         // '41st',
