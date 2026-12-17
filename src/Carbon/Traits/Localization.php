@@ -835,7 +835,7 @@ trait Localization
     {
         return preg_replace_callback(
             '/(?<![\p{L}]|[\p{L}]-)\p{L}+(?!-?[\p{L}])/i',
-            static (array $match) => $ordinalWords[mb_strtolower($match[0])] ?? $match[0],
+            static fn (array $match) => $ordinalWords[mb_strtolower($match[0])] ?? $match[0],
             $timeString,
         );
     }
