@@ -256,4 +256,29 @@ class DateTest extends TestCaseBase
         $date = Carbon::translateTimeString('Premier lundi de mai', 'fr', 'es');
         $this->assertSame('primer lunes de mayo', mb_strtolower($date));
     }
+
+    public function testTranslateTimeStringWithAccentedOrdinalWords()
+    {
+        $date = Carbon::translateTimeString('Deuxième lundi de mai', 'fr', 'en');
+        $this->assertSame('second monday of may', mb_strtolower($date));
+
+        $date = Carbon::translateTimeString('Último lunes de mayo', 'es', 'en');
+        $this->assertSame('last monday of may', mb_strtolower($date));
+    }
+
+    public function testTranslateTimeStringKeepsWeekdaysThatContainAnOrdinalWord()
+    {
+        // segunda, quarta and quinta are also ordinal words in Portuguese
+        $date = Carbon::translateTimeString('segunda-feira', 'pt', 'en');
+        $this->assertSame('monday', mb_strtolower($date));
+
+        $date = Carbon::translateTimeString('quarta-feira', 'pt', 'en');
+        $this->assertSame('wednesday', mb_strtolower($date));
+
+        $date = Carbon::translateTimeString('última quinta-feira de maio', 'pt', 'en');
+        $this->assertSame('last thursday of may', mb_strtolower($date));
+
+        $date = Carbon::parseFromLocale('quinta-feira, 5 setembro 2024', 'pt');
+        $this->assertSame('2024-09-05', $date->format('Y-m-d'));
+    }
 }
