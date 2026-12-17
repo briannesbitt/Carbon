@@ -20,7 +20,6 @@ use Carbon\Traits\LocalFactory;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use Exception;
 use Throwable;
 
 class CarbonTimeZone extends DateTimeZone
@@ -112,7 +111,7 @@ class CarbonTimeZone extends DateTimeZone
             }
 
             return $timezone instanceof static ? $timezone : new static($timezone->getName());
-        } catch (Exception $exception) {
+        } catch (Throwable $exception) {
             throw new InvalidTimeZoneException(
                 'Unknown or bad timezone ('.($objectDump ?: $object).')',
                 previous: $exception,

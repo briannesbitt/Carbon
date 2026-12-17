@@ -13,8 +13,10 @@ declare(strict_types=1);
 
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Carbon\CarbonInterval;
 use Carbon\CarbonPeriod;
+use Carbon\CarbonPeriodImmutable;
 use Carbon\Exceptions\NotACarbonClassException;
 use Carbon\Exceptions\PeriodFilterSafetyException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -219,6 +221,32 @@ class SerializationTest extends AbstractTestCase
         $this->assertNull($periodCopy->getEndDate());
         $this->assertSame(4, $periodCopy->getRecurrences());
         $this->assertIntervalDuration('1 week', $periodCopy->getDateInterval());
+    }
+
+    #[DataProvider('getImmutablePeriodOptions')]
+    public function testSerializationOfImmutablePeriod(int $options, array $dates): void
+    {
+        $period = CarbonPeriodImmutable::create('2024-01-01', '1 day', '2024-01-03', $options);
+        /** @var CarbonPeriodImmutable $periodCopy */
+        $periodCopy = unserialize(serialize($period));
+
+        $this->assertInstanceOf(CarbonPeriodImmutable::class, $periodCopy);
+        $this->assertSame($period->getOptions(), $periodCopy->getOptions());
+        $this->assertSame($dates, array_map(
+            static fn (CarbonInterface $date): string => $date->format('Y-m-d'),
+            $periodCopy->toArray(),
+        ));
+        $this->assertNotSame($periodCopy, $periodCopy->setRecurrences(2));
+        $this->assertNull($periodCopy->getRecurrences());
+    }
+
+    public static function getImmutablePeriodOptions(): array
+    {
+        return [
+            'include start and end' => [0, ['2024-01-01', '2024-01-02', '2024-01-03']],
+            'exclude start' => [CarbonPeriodImmutable::EXCLUDE_START_DATE, ['2024-01-02', '2024-01-03']],
+            'exclude end' => [CarbonPeriodImmutable::EXCLUDE_END_DATE, ['2024-01-01', '2024-01-02']],
+        ];
     }
 
     public function testFiltersSafetyProtectionOn(): void

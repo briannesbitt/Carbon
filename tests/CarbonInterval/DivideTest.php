@@ -57,4 +57,21 @@ class DivideTest extends AbstractTestCase
         $this->assertCarbonInterval($ci, 4, 3, 19, 5, 10, 11);
         $this->assertSame(0, $ci->invert);
     }
+
+    public function testDivideKeepsPartOfYear()
+    {
+        $ci = CarbonInterval::years(7)->divide(1.25);
+        $this->assertCarbonInterval($ci, 5, 7, 5, 14, 24, 0);
+    }
+
+    public function testDivideNegativeValues()
+    {
+        $ci = CarbonInterval::hours(-3)->divide(2);
+        $this->assertCarbonInterval($ci, 0, 0, 0, 1, 30, 0);
+        $this->assertSame(1, $ci->invert);
+
+        $ci = CarbonInterval::day()->subHours(30)->divide(2);
+        $this->assertCarbonInterval($ci, 0, 0, 0, 3, 0, 0);
+        $this->assertSame(1, $ci->invert);
+    }
 }

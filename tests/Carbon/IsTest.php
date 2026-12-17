@@ -22,6 +22,7 @@ use Carbon\WeekDay;
 use DateInterval;
 use DateTime;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\Attributes\TestWith;
 use stdClass;
 use Tests\AbstractTestCase;
@@ -1296,6 +1297,20 @@ class IsTest extends AbstractTestCase
         $this->assertTrue(Carbon::hasFormat('2024-03-02T00:00:00+13:00', 'Y-m-d\TH:i:sP'));
     }
 
+    #[RequiresPhp('>=8.2.0')]
+    public function testHasFormatWithExpandedYears()
+    {
+        $this->assertTrue(Carbon::hasFormat('+2024-03-05', 'X-m-d'));
+        $this->assertTrue(Carbon::hasFormat('-0043-03-05', 'X-m-d'));
+        $this->assertTrue(Carbon::hasFormat('+12024-03-05', 'X-m-d'));
+        $this->assertTrue(Carbon::hasFormat('2024-03-05', 'x-m-d'));
+        $this->assertTrue(Carbon::hasFormat('+12024-03-05', 'x-m-d'));
+        $this->assertTrue(Carbon::canBeCreatedFromFormat('+2024-03-05', 'X-m-d'));
+
+        $this->assertFalse(Carbon::hasFormat('2024-03-05', 'X-m-d'));
+        $this->assertFalse(Carbon::hasFormat('204-03-05', 'x-m-d'));
+    }
+
     public function testHasFormatWithModifiers()
     {
         $this->assertTrue(Carbon::hasFormatWithModifiers('2021-05-03T00:00:00+02:00', 'Y-m-d\TH:i:sp'));
@@ -1319,7 +1334,7 @@ class IsTest extends AbstractTestCase
 
     public static function dataForFormatLetters(): array
     {
-        return [
+        $letters = [
             'd' => ['d'],
             'D' => ['D'],
             'j' => ['j'],
@@ -1359,6 +1374,14 @@ class IsTest extends AbstractTestCase
             'c' => ['c'],
             'r' => ['r'],
         ];
+
+        if (PHP_VERSION_ID >= 8_02_00) {
+            // Expanded years, available as format characters since PHP 8.2.
+            $letters['X'] = ['X'];
+            $letters['x'] = ['x'];
+        }
+
+        return $letters;
     }
 
     #[DataProvider('dataForFormatLetters')]

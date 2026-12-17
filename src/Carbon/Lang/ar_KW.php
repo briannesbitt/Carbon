@@ -72,7 +72,7 @@ return [
     'weekdays_short' => ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'],
     'weekdays_min' => ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'],
     'list' => ['، ', ' و '],
-    'first_day_of_week' => 0,
+    'first_day_of_week' => 6,
     'day_of_first_week_of_year' => 1,
     'formats' => [
         'LT' => 'HH:mm',

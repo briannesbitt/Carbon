@@ -171,6 +171,12 @@ trait Timestamp
      */
     private static function getIntegerAndDecimalParts($numbers, $decimals = 6): array
     {
+        if (\is_string($numbers) && is_numeric($numbers) && preg_match('/[eE]/', $numbers)) {
+            // "1e5" is a single number for PHP (is_numeric() is true); read it as such
+            // rather than adding the mantissa and the exponent together.
+            $numbers = (float) $numbers;
+        }
+
         if (\is_int($numbers) || \is_float($numbers)) {
             $numbers = number_format($numbers, $decimals, '.', '');
         }
