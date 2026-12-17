@@ -834,7 +834,7 @@ trait Localization
     private static function replaceOrdinalWords(string $timeString, array $ordinalWords): string
     {
         return preg_replace_callback(
-            '/(?<![\p{L}]|[\p{L}]-)\p{L}+(?!-?[\p{L}])/i',
+            '/(?<![\p{L}]|[\p{L}]-)\p{L}+(?!-?[\p{L}])/u',
             static fn (array $match) => $ordinalWords[mb_strtolower($match[0])] ?? $match[0],
             $timeString,
         );
