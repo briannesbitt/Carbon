@@ -34,6 +34,8 @@ return [
     'months_short' => ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
     'meridiem' => ['am Vormittag', 'am Namittag'],
     'ordinal' => ':number.',
+    'first_day_of_week' => 1,
+    'day_of_first_week_of_year' => 4,
     'list' => [', ', ' und '],
     'diff_now' => 'now',
     'diff_yesterday' => 'geschter',
