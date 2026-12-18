@@ -163,7 +163,7 @@ class ScrTest extends LocalizationTestCase
 
         // Carbon::parse('2018-01-07 00:00:00')->isoFormat('Do wo')
         // '7th 2nd'
-        '7 2',
+        '7 1',
 
         // Carbon::parse('2018-01-11 00:00:00')->isoFormat('Do wo')
         // '11th 2nd'
