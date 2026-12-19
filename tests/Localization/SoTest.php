@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Tests\Localization;
 
+use Carbon\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('localization')]
@@ -433,4 +434,14 @@ class SoTest extends LocalizationTestCase
         // '1d 3h'
         '1ml 3sc',
     ];
+
+    public function testMonthNames()
+    {
+        $months = array_map(static fn (int $month) => Carbon::create(2026, $month)->locale('so')->monthName, range(1, 12));
+
+        $this->assertSame(
+            ['Janaayo', 'Febraayo', 'Maarso', 'Abriil', 'Maajo', 'Juun', 'Luuliyo', 'Agoosto', 'Sebteembar', 'Oktoobar', 'Nofeembar', 'Diseembar'],
+            $months,
+        );
+    }
 }
