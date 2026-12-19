@@ -20,7 +20,7 @@ return [
     'month' => '{1}:count ayowr|:count iyyirn',
     'a_month' => 'ayowr|:count iyyirn',
     'week' => ':count imalass',
-    'a_week' => ':imalass',
+    'a_week' => '{1}imalass|:count imalass',
     'day' => '{1}:count ass|:count ossan',
     'a_day' => 'ass|:count ossan',
     'hour' => '{1}:count saɛa|:count tassaɛin',

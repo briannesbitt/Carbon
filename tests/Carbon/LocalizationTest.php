@@ -737,6 +737,13 @@ class LocalizationTest extends AbstractTestCase
         $this->assertTrue(Carbon::localeHasPeriodSyntax('nl'));
     }
 
+    public function testUnitWithArticleHasNoPlaceholderLeft()
+    {
+        $this->assertSame('higni 1', CarbonInterval::year()->locale('luo')->forHumans(['aUnit' => true]));
+        $this->assertSame('imalass', CarbonInterval::week()->locale('tzm_Latn')->forHumans(['aUnit' => true]));
+        $this->assertSame('3 imalass', CarbonInterval::weeks(3)->locale('tzm_Latn')->forHumans(['aUnit' => true]));
+    }
+
     public function testGetAvailableLocales()
     {
         $this->assertCount(\count(glob(__DIR__.'/../../src/Carbon/Lang/*.php')), Carbon::getAvailableLocales());
