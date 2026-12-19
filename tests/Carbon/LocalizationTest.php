@@ -16,6 +16,7 @@ namespace Tests\Carbon;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Carbon\CarbonInterval;
+use Carbon\CarbonPeriod;
 use Carbon\Language;
 use Carbon\Translator;
 use InvalidArgumentException;
@@ -735,6 +736,26 @@ class LocalizationTest extends AbstractTestCase
         $this->assertFalse(Carbon::localeHasPeriodSyntax($withoutPeriodSyntaxLocale));
 
         $this->assertTrue(Carbon::localeHasPeriodSyntax('nl'));
+    }
+
+    public function testUnitWithArticleForAnyCount()
+    {
+        $now = Carbon::parse('2026-01-01');
+
+        $this->assertSame('2 bliain roimh', Carbon::parse('2024-01-01')->locale('ga')->diffForHumans($now, ['aUnit' => true]));
+        $this->assertSame('bliain roimh', Carbon::parse('2025-01-01')->locale('ga')->diffForHumans($now, ['aUnit' => true]));
+        $this->assertSame('2 апта бұрын', Carbon::parse('2025-12-18')->locale('kk')->diffForHumans($now, ['aUnit' => true]));
+        $this->assertSame('0 giây trước', $now->copy()->locale('vi')->diffForHumans($now, ['aUnit' => true]));
+    }
+
+    public function testPeriodRecurrencesForAnyCount()
+    {
+        Carbon::setLocale('lt');
+
+        $this->assertSame('Kartą kiekvieną 1 diena nuo 2018-01-01', CarbonPeriod::create('2018-01-01', '1 day', 1)->toString());
+        $this->assertSame('3 kartus kiekvieną 1 diena nuo 2018-01-01', CarbonPeriod::create('2018-01-01', '1 day', 3)->toString());
+        $this->assertSame('12 kartų kiekvieną 1 diena nuo 2018-01-01', CarbonPeriod::create('2018-01-01', '1 day', 12)->toString());
+        $this->assertSame('21 kartą kiekvieną 1 diena nuo 2018-01-01', CarbonPeriod::create('2018-01-01', '1 day', 21)->toString());
     }
 
     public function testGetAvailableLocales()
