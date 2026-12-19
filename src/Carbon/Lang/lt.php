@@ -100,7 +100,7 @@ return [
     'diff_before_yesterday' => 'užvakar',
     'diff_after_tomorrow' => 'poryt',
 
-    'period_recurrences' => 'kartą|:count kartų',
+    'period_recurrences' => '{1}kartą|:count kartą|:count kartus|:count kartų',
     'period_interval' => 'kiekvieną :interval',
     'period_start_date' => 'nuo :date',
     'period_end_date' => 'iki :date',
