@@ -149,7 +149,6 @@ jobs:
 
       - name: Install dependencies
         uses: nick-fields/retry@v3
-        if: steps.composer-cache.outputs.cache-hit != 'true'
         with:
           timeout_minutes: 10
           max_attempts: 3
@@ -158,11 +157,11 @@ jobs:
             if [[ "${{ matrix.laravel }}" != 'true' ]]; then
               composer remove --no-update kylekatarnls/multi-tester --no-interaction --dev;
             fi;
-            ${{ matrix.php >= 8.1 && 'composer require --no-update phpunit/phpunit:^9.6.21 --no-interaction --dev;' || '' }}
-            composer update --prefer-dist --no-progress --prefer-${{ matrix.setup || 'stable' }} ${{ matrix.classmap-authoritative && '--classmap-authoritative' || '' }}${{ matrix.php >= 8.2 && ' --ignore-platform-reqs' || '' }};
+            ${{ matrix.php >= 8.1 && 'composer require --no-update phpunit/phpunit:~9.6.33 --no-interaction --dev;' || '' }}
+            composer update --prefer-dist --no-progress --prefer-${{ matrix.setup || 'stable' }} ${{ matrix.classmap-authoritative && '--classmap-authoritative' || '' }}${{ matrix.php >= 8.2 && ' --ignore-platform-req=php+' || '' }};
 
       - name: Run test suite
-        continue-on-error: ${{ matrix.laravel || 'false' }}
+        continue-on-error: ${{ matrix.laravel == true }}
         run: |
           if [[ "${{ matrix.laravel }}" != 'true' && "${{ matrix.coverage }}" = 'true' ]]; then
             php -d memory_limit=-1 -d zend.enable_gc=0 -d error_reporting=-1 vendor/phpunit/phpunit/phpunit --coverage-clover=clover.xml --coverage-text;
@@ -177,7 +176,7 @@ jobs:
           PHP_VERSION: ${{ matrix.php }}
           REDIS_HOST: 127.0.0.1
           REDIS_PORT: 6379
-          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          DB_PORT: ${{ job.services.mysql.ports['3306'] }}
           DB_USERNAME: root
 
       - name: Code Climate Test Reporter
@@ -275,8 +274,8 @@ jobs:
           max_attempts: 3
           command: |
             composer remove --no-update kylekatarnls/multi-tester phpmd/phpmd friendsofphp/php-cs-fixer --no-interaction --dev;
-            ${{ matrix.php >= 8.1 && 'composer require --no-update phpunit/phpunit:^9.6.21 --no-interaction --dev;' || '' }}
-            composer update --prefer-dist --no-progress --prefer-${{ matrix.setup || 'stable' }}${{ matrix.php >= 8.2 && ' --ignore-platform-reqs' || '' }};
+            ${{ matrix.php >= 8.1 && 'composer require --no-update phpunit/phpunit:~9.6.33 --no-interaction --dev;' || '' }}
+            composer update --prefer-dist --no-progress --prefer-${{ matrix.setup || 'stable' }}${{ matrix.php >= 8.2 && ' --ignore-platform-req=php+' || '' }};
 
       - name: Run test suite
         run: |

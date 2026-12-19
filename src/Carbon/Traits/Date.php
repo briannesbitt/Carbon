@@ -2171,40 +2171,46 @@ trait Date
     public function isoFormat(string $format, ?string $originalFormat = null): string
     {
         $result = '';
-        $length = mb_strlen($format);
         $originalFormat = $originalFormat ?: $format;
         $inEscaped = false;
         $formats = null;
         $units = null;
+        $frames = [[$format, 0]];
+        $input = '';
 
-        for ($i = 0; $i < $length; $i++) {
-            $char = mb_substr($format, $i, 1);
+        // Format syntax is ASCII. Other bytes are copied through as literals.
+        while (($input = self::readIsoFormatChunk($frames, $input)) !== '') {
+            $char = $input[0];
 
             if ($char === '\\') {
-                $result .= mb_substr($format, ++$i, 1);
+                $result .= $input[1] ?? '';
+                $input = (string) substr($input, 2);
 
                 continue;
             }
 
             if ($char === '[' && !$inEscaped) {
                 $inEscaped = true;
+                $input = substr($input, 1);
 
                 continue;
             }
 
             if ($char === ']' && $inEscaped) {
                 $inEscaped = false;
+                $input = substr($input, 1);
 
                 continue;
             }
 
             if ($inEscaped) {
                 $result .= $char;
+                $input = substr($input, 1);
 
                 continue;
             }
 
-            $input = mb_substr($format, $i);
+            $length = 1;
 
             if (preg_match('/^(LTS|LT|l{1,4}|L{1,4})/', $input, $match)) {
                 if ($formats === null) {
@@ -2219,10 +2225,13 @@ trait Date
                     },
                     $formats[strtoupper($code)] ?? ''
                 );
-                $rest = mb_substr($format, $i + mb_strlen($code));
-                $format = mb_substr($format, 0, $i).$sequence.$rest;
-                $length = mb_strlen($format);
-                $input = $sequence.$rest;
+                $frames[] = [substr($input, \strlen($code)), 0];
+                $frames[] = [(string) $sequence, 0];
+                $input = self::readIsoFormatChunk($frames);
+
+                // In 2.x a macro is expanded once before matching a unit at the same position.
+                // If no unit matches, emit the original character and skip one expanded character.
+                $length = \strlen(mb_substr($input, 0, 1));
             }
 
             if (preg_match('/^'.CarbonInterface::ISO_FORMAT_REGEXP.'/', $input, $match)) {
@@ -2246,16 +2255,45 @@ trait Date
                     $sequence = $this->$sequence ?? $code;
                 }
 
-                $format = mb_substr($format, 0, $i).$sequence.mb_substr($format, $i + mb_strlen($code));
-                $i += mb_strlen((string) $sequence) - 1;
-                $length = mb_strlen($format);
                 $char = $sequence;
+                $length = \strlen($code);
             }
 
             $result .= $char;
+            $input = substr($input, $length);
         }
 
         return $result;
+    }
+
+    /**
+     * Read enough bytes to match any token, even across a macro boundary.
+     *
+     * @param array  $frames
+     * @param string $input
+     *
+     * @return string
+     */
+    private static function readIsoFormatChunk(array &$frames, string $input = ''): string
+    {
+        // The longest ISO token is nine bytes (SSSSSSSSS).
+        while (\strlen($input) < 9 && $frames !== []) {
+            $index = \count($frames) - 1;
+            [$format, $offset] = $frames[$index];
+            $chunk = substr($format, $offset, 9 - \strlen($input));
+            $input .= $chunk;
+            $offset += \strlen($chunk);
+
+            if ($offset === \strlen($format)) {
+                array_pop($frames);
+
+                continue;
+            }
+
+            $frames[$index][1] = $offset;
+        }
+
+        return $input;
     }
 
     /**
@@ -2330,15 +2368,24 @@ trait Date
         $replacements = static::getFormatsToIsoReplacements();
         $context = '';
         $isoFormat = '';
-        $length = mb_strlen($format);
+        $length = \strlen($format);
 
         for ($i = 0; $i < $length; $i++) {
-            $char = mb_substr($format, $i, 1);
+            $char = $format[$i];
 
             if ($char === '\\') {
-                $replacement = mb_substr($format, $i, 2);
-                $isoFormat .= $replacement;
-                $i++;
+                $start = $i++;
+
+                // Skip the entire escaped UTF-8 character when building the translation context.
+                if ($i < $length && (\ord($format[$i]) & 0xC0) === 0xC0) {
+                    $end = min($length, $i + 4);
+
+                    while ($i + 1 < $end && (\ord($format[$i + 1]) & 0xC0) === 0x80) {
+                        $i++;
+                    }
+                }
+
+                $isoFormat .= substr($format, $start, $i - $start + 1);
 
                 continue;
             }
