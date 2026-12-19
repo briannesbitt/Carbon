@@ -16,6 +16,7 @@ namespace Tests\CarbonInterval;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use Carbon\Exceptions\LocalSettingSafetyException;
+use DateTime;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\AbstractTestCase;
 
@@ -25,10 +26,30 @@ class SerializationSafetyTest extends AbstractTestCase
     {
         return [
             'formatFunction' => ['formatFunction', 'strtoupper'],
+            'formatFunction non-Carbon static' => ['formatFunction', [DateTime::class, 'createFromFormat']],
             'macros' => ['macros', ['foo' => 'strtoupper']],
             'genericMacros' => ['genericMacros', ['strtoupper']],
-            'toJsonFormat' => ['toJsonFormat', [Carbon::class, 'parse']],
+            'toJsonFormat' => ['toJsonFormat', [DateTime::class, 'createFromFormat']],
         ];
+    }
+
+    public static function getSafeLocalSettings(): array
+    {
+        return [
+            'formatFunction method name' => ['formatFunction', 'isoFormat'],
+            'formatFunction Carbon static' => ['formatFunction', [Carbon::class, 'parse']],
+            'toJsonFormat format' => ['toJsonFormat', 'Y-m-d'],
+            'toJsonFormat Carbon static' => ['toJsonFormat', [Carbon::class, 'parse']],
+        ];
+    }
+
+    #[DataProvider('getSafeLocalSettings')]
+    public function testLocalSettingsSafetyProtectionAllowsSafeValues(string $setting, mixed $value): void
+    {
+        /** @var CarbonInterval $interval */
+        $interval = unserialize(serialize(CarbonInterval::days(2)->settings([$setting => $value])));
+
+        $this->assertSame($value, $interval->getSettings()[$setting] ?? null);
     }
 
     #[DataProvider('getUnsafeLocalSettings')]

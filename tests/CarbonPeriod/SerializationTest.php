@@ -254,10 +254,45 @@ class SerializationTest extends AbstractTestCase
     {
         return [
             'formatFunction' => ['formatFunction', 'strtoupper'],
+            'formatFunction non-Carbon static' => ['formatFunction', [DateTime::class, 'createFromFormat']],
+            'formatFunction Carbon class only' => ['formatFunction', [Carbon::class]],
+            'formatFunction 3 items' => ['formatFunction', [Carbon::class, 'parse', 'now']],
             'macros' => ['macros', ['foo' => 'strtoupper']],
+            'macros method name' => ['macros', ['foo' => 'isoFormat']],
             'genericMacros' => ['genericMacros', ['strtoupper']],
-            'toJsonFormat' => ['toJsonFormat', [Carbon::class, 'parse']],
+            'toJsonFormat' => ['toJsonFormat', [DateTime::class, 'createFromFormat']],
         ];
+    }
+
+    public static function getSafeLocalSettings(): array
+    {
+        return [
+            'formatFunction method name' => ['formatFunction', 'isoFormat'],
+            'formatFunction Carbon static' => ['formatFunction', [CarbonImmutable::class, 'parse']],
+            'toJsonFormat format' => ['toJsonFormat', 'Y-m-d'],
+            'toJsonFormat Carbon static' => ['toJsonFormat', [Carbon::class, 'parse']],
+        ];
+    }
+
+    #[DataProvider('getSafeLocalSettings')]
+    public function testLocalSettingsSafetyProtectionAllowsSafeValues(string $setting, mixed $value): void
+    {
+        $p = CarbonPeriod::create('2026-09-01', '2026-09-03')->settings([$setting => $value]);
+
+        /** @var CarbonPeriod $p2 */
+        $p2 = unserialize(serialize($p));
+
+        $this->assertSame($value, $p2->getSettings()[$setting] ?? null);
+    }
+
+    public function testLocalSettingsSafetyProtectionAllowsDateMethodAsFormatFunction(): void
+    {
+        $p = CarbonPeriod::create('2026-09-01', '2026-09-03')->settings(['formatFunction' => 'isoFormat']);
+
+        /** @var CarbonPeriod $p2 */
+        $p2 = unserialize(serialize($p));
+
+        $this->assertSame('2026 September', $p2->first()->format('YYYY MMMM'));
     }
 
     #[DataProvider('getUnsafeLocalSettings')]

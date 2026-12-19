@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Carbon\Exceptions;
 
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Carbon\Traits\TogglableDetection;
 use RuntimeException as BaseRuntimeException;
 use Throwable;
@@ -89,12 +91,7 @@ final class LocalSettingSafetyException extends BaseRuntimeException implements 
         foreach ($data as $key => $value) {
             $property = \is_string($key) ? preg_replace('/^\0[^\0]*\0/', '', $key) : $key;
 
-            if (
-                $value === null
-                || !isset(self::UNSAFE_SETTINGS[$property])
-                // String serializers are formats, they are not called
-                || ($property === 'localSerializer' && \is_string($value))
-            ) {
+            if ($value === null || !isset(self::UNSAFE_SETTINGS[$property]) || self::isSafeSetting($property, $value)) {
                 continue;
             }
 
@@ -108,5 +105,26 @@ final class LocalSettingSafetyException extends BaseRuntimeException implements 
         }
 
         return $data;
+    }
+
+    private static function isSafeSetting(string $property, mixed $value): bool
+    {
+        return match ($property) {
+            // String serializers are formats, they are not called
+            'localSerializer' => \is_string($value) || self::isCarbonStaticCallable($value),
+            // format() resolves strings naming a method of the date as [$this, $method]
+            'localFormatFunction' => (\is_string($value) && method_exists(Carbon::class, $value))
+                || self::isCarbonStaticCallable($value),
+            default => false,
+        };
+    }
+
+    private static function isCarbonStaticCallable(mixed $value): bool
+    {
+        return \is_array($value)
+            && \count($value) === 2
+            && \is_string($value[0] ?? null)
+            && \is_string($value[1] ?? null)
+            && is_a($value[0], CarbonInterface::class, true);
     }
 }
