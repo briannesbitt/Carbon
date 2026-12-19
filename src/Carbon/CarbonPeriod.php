@@ -2463,7 +2463,7 @@ class CarbonPeriod extends DatePeriodBase implements Countable, JsonSerializable
                     continue;
                 }
 
-                if (\is_callable($property)) {
+                if ($property instanceof Closure) {
                     $property($value);
 
                     continue;
