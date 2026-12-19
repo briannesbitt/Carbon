@@ -95,6 +95,35 @@ class LocaleFormatsTest extends AbstractTestCase
         $this->assertSame([], array_values(array_unique($invalid)));
     }
 
+    public function testDayAndMonthNamesAreDistinct()
+    {
+        $duplicates = [];
+
+        foreach (glob(__DIR__.'/../../src/Carbon/Lang/*.php') as $file) {
+            $locale = basename($file, '.php');
+            $date = Carbon::parse('2026-01-04')->locale($locale);
+
+            if ($date->locale !== $locale) {
+                continue;
+            }
+
+            $names = [
+                'dddd' => array_map(static fn (int $day) => $date->copy()->addDays($day)->isoFormat('dddd'), range(0, 6)),
+                'ddd' => array_map(static fn (int $day) => $date->copy()->addDays($day)->isoFormat('ddd'), range(0, 6)),
+                'MMMM' => array_map(static fn (int $month) => $date->copy()->month($month)->isoFormat('MMMM'), range(1, 12)),
+                'MMM' => array_map(static fn (int $month) => $date->copy()->month($month)->isoFormat('MMM'), range(1, 12)),
+            ];
+
+            foreach ($names as $format => $list) {
+                if (\count(array_unique(array_map('mb_strtolower', $list))) !== \count($list)) {
+                    $duplicates[] = "$locale $format: ".implode(', ', $list);
+                }
+            }
+        }
+
+        $this->assertSame([], $duplicates);
+    }
+
     public static function dataForCldrFormats(): array
     {
         return [
