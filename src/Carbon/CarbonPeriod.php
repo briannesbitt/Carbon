@@ -19,6 +19,7 @@ use Carbon\Exceptions\InvalidCastException;
 use Carbon\Exceptions\InvalidIntervalException;
 use Carbon\Exceptions\InvalidPeriodDateException;
 use Carbon\Exceptions\InvalidPeriodParameterException;
+use Carbon\Exceptions\LocalSettingSafetyException;
 use Carbon\Exceptions\NotACarbonClassException;
 use Carbon\Exceptions\NotAPeriodException;
 use Carbon\Exceptions\PeriodFilterSafetyException;
@@ -2386,6 +2387,8 @@ class CarbonPeriod extends DatePeriodBase implements Countable, JsonSerializable
     {
         // Setters return a modified copy once an immutable period is constructed,
         // so the flag is only restored after the values are set on the current instance.
+        // Filtered before anything else so the parent::__unserialize() fallback also gets safe data.
+        $data = LocalSettingSafetyException::filter($data, static::class);
         $constructed = $this->constructed;
         $this->constructed = false;
 

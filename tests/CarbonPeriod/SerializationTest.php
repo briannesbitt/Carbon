@@ -17,6 +17,7 @@ use Carbon\CarbonInterface;
 use Carbon\CarbonInterval;
 use Carbon\CarbonPeriod;
 use Carbon\CarbonPeriodImmutable;
+use Carbon\Exceptions\LocalSettingSafetyException;
 use Carbon\Exceptions\NotACarbonClassException;
 use Carbon\Exceptions\PeriodFilterSafetyException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -249,13 +250,116 @@ class SerializationTest extends AbstractTestCase
         ];
     }
 
+    public static function getUnsafeLocalSettings(): array
+    {
+        return [
+            'formatFunction' => ['formatFunction', 'strtoupper'],
+            'macros' => ['macros', ['foo' => 'strtoupper']],
+            'genericMacros' => ['genericMacros', ['strtoupper']],
+            'toJsonFormat' => ['toJsonFormat', [Carbon::class, 'parse']],
+        ];
+    }
+
+    #[DataProvider('getUnsafeLocalSettings')]
+    public function testLocalSettingsSafetyProtectionOn(string $setting, mixed $value): void
+    {
+        $this->expectException(LocalSettingSafetyException::class);
+        $this->expectExceptionMessage(
+            "For safety reason, unserializing Carbon\\CarbonPeriod objects with the $setting setting is disallowed.\n".
+            "If your serialized string is fully safe and you're sure you want to allow it, wrap the ".
+            'unserialization into $result = LocalSettingSafetyException::allow(static fn () => unserialize($data))'."\n".
+            'Or to unserialize the object without this setting, use '.
+            '$result = LocalSettingSafetyException::skip(static fn () => unserialize($data))',
+        );
+
+        $p = CarbonPeriod::create('2026-09-01', '2026-09-03')->settings([$setting => $value]);
+
+        unserialize(serialize($p));
+    }
+
+    #[DataProvider('getUnsafeLocalSettings')]
+    public function testLocalSettingsSafetyProtectionOff(string $setting, mixed $value): void
+    {
+        $p = CarbonPeriod::create('2026-09-01', '2026-09-03')->settings([$setting => $value]);
+        $string = serialize($p);
+
+        /** @var CarbonPeriod $p2 */
+        $p2 = LocalSettingSafetyException::allow(static fn () => unserialize($string));
+
+        $this->assertSame($value, $p2->getSettings()[$setting] ?? null);
+        $this->assertSame('2026-09-03', $p2->getEndDate()->rawFormat('Y-m-d'));
+    }
+
+    #[DataProvider('getUnsafeLocalSettings')]
+    public function testLocalSettingsSafetyProtectionSkip(string $setting, mixed $value): void
+    {
+        $p = CarbonPeriod::create('2026-09-01', '2026-09-03')->settings([
+            $setting => $value,
+            'toStringFormat' => 'd/m/Y',
+        ]);
+        $string = serialize($p);
+
+        /** @var CarbonPeriod $p2 */
+        $p2 = LocalSettingSafetyException::skip(static fn () => unserialize($string));
+
+        $this->assertArrayNotHasKey($setting, $p2->getSettings());
+        $this->assertSame('d/m/Y', $p2->getSettings()['toStringFormat'] ?? null);
+        $this->assertSame('2026-09-01', $p2->getStartDate()->rawFormat('Y-m-d'));
+        $this->assertSame('2026-09-03', $p2->getEndDate()->rawFormat('Y-m-d'));
+        $this->assertSame(['2026-09-01', '2026-09-02', '2026-09-03'], array_map(
+            static fn (Carbon $date) => $date->rawFormat('Y-m-d'),
+            $p2->toArray(),
+        ));
+        $this->assertFalse(LocalSettingSafetyException::isSkipping());
+    }
+
+    public function testLocalSettingsSafetyProtectionBlocksCallsOnIteratedDates(): void
+    {
+        $p = CarbonPeriod::create('2026-09-01', '2026-09-03')->settings(['formatFunction' => 'strtoupper']);
+        $string = serialize($p);
+
+        /** @var CarbonPeriod $p2 */
+        $p2 = LocalSettingSafetyException::allow(static fn () => unserialize($string));
+
+        // The setting reaches the iterated dates when explicitly allowed
+        $this->assertSame('Y-M-D', $p2->first()->format('Y-m-d'));
+
+        $this->expectException(LocalSettingSafetyException::class);
+
+        unserialize($string);
+    }
+
+    public function testLocalSettingsSafetyProtectionAllowsStringJsonFormat(): void
+    {
+        $p = CarbonPeriod::create('2026-09-01', '2026-09-03')->settings(['toJsonFormat' => 'Y-m-d']);
+
+        /** @var CarbonPeriod $p2 */
+        $p2 = unserialize(serialize($p));
+
+        $this->assertSame('Y-m-d', $p2->getSettings()['toJsonFormat'] ?? null);
+        $this->assertSame('"2026-09-01"', json_encode($p2->first()));
+    }
+
+    public function testLocalSettingsSafetyProtectionAppliesToInterval(): void
+    {
+        $this->expectException(LocalSettingSafetyException::class);
+        $this->expectExceptionMessage(
+            'For safety reason, unserializing Carbon\\CarbonInterval objects with the macros setting is disallowed.',
+        );
+
+        $interval = CarbonInterval::day()->settings(['macros' => ['foo' => 'strtoupper']]);
+        $p = CarbonPeriod::create('2026-09-01', $interval, '2026-09-03');
+
+        unserialize(serialize($p));
+    }
+
     public function testFiltersSafetyProtectionOn(): void
     {
         $this->expectException(PeriodFilterSafetyException::class);
         $this->expectExceptionMessage(
             "For safety reason, unserializing CarbonPeriod objects with custom filters is disallowed.\n".
             "If your serialized string is fully safe and you're sure you want to allow them, wrap the ".
-            'unseritalization into $result = PeriodFilterSafetyException::allow(static fn () => unserialize($data))',
+            'unserialization into $result = PeriodFilterSafetyException::allow(static fn () => unserialize($data))',
         );
 
         $p = CarbonPeriod::create('2026-09-01', '2026-09-20');
@@ -272,7 +376,7 @@ class SerializationTest extends AbstractTestCase
         $this->expectExceptionMessage(
             "For safety reason, unserializing CarbonPeriod objects with filters not referring to date method is disallowed.\n".
             "If your serialized string is fully safe and you're sure you want to allow them, wrap the ".
-            'unseritalization into $result = PeriodFilterSafetyException::allow(static fn () => unserialize($data))',
+            'unserialization into $result = PeriodFilterSafetyException::allow(static fn () => unserialize($data))',
         );
 
         $p = CarbonPeriod::create('2026-09-01', '2026-09-20');

@@ -28,7 +28,7 @@ final class PeriodFilterSafetyException extends BaseRuntimeException implements 
     ) {
         parent::__construct(
             "For safety reason, unserializing CarbonPeriod objects with $disallowedFilter is disallowed.\n".
-            "If your serialized string is fully safe and you're sure you want to allow them, wrap the unseritalization".
+            "If your serialized string is fully safe and you're sure you want to allow them, wrap the unserialization".
             ' into $result = PeriodFilterSafetyException::allow(static fn () => unserialize($data))',
             $code,
             $previous,

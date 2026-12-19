@@ -19,6 +19,7 @@ use Carbon\Exceptions\BadFluentSetterException;
 use Carbon\Exceptions\InvalidCastException;
 use Carbon\Exceptions\InvalidFormatException;
 use Carbon\Exceptions\InvalidIntervalException;
+use Carbon\Exceptions\LocalSettingSafetyException;
 use Carbon\Exceptions\OutOfRangeException;
 use Carbon\Exceptions\ParseErrorException;
 use Carbon\Exceptions\UnitNotConfiguredException;
@@ -3238,6 +3239,7 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
 
     public function __unserialize(array $data): void
     {
+        $data = LocalSettingSafetyException::filter($data, static::class);
         $properties = array_combine(
             array_map(
                 static fn (mixed $key) => \is_string($key)
