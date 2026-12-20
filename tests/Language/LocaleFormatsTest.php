@@ -120,6 +120,20 @@ class LocaleFormatsTest extends AbstractTestCase
             ['ps_AF', 'L', '2026/9/30'],
             ['seh', 'LL', '30 de Set de 2026'],
             ['seh', 'LLLL', 'Chitatu, 30 de Setembro de 2026 14:05'],
+            ['en_ISO', 'L', '2026-09-30'],
+            ['ii', 'L', '2026-09-30'],
+            ['mgo', 'L', '2026-09-30'],
+            ['mzn', 'L', '2026-09-30'],
+            ['prg', 'L', '2026-09-30'],
+            ['sn', 'L', '2026-09-30'],
+            ['sv_AX', 'L', '2026-09-30'],
+            ['uz_Arab', 'L', '2026-09-30'],
+            ['vo', 'L', '2026-09-30'],
+            ['ms_BN', 'LLLL', '30 September 2026, 2:05 p'],
+            ['om', 'LL', '30-Ful-2026'],
+            ['om', 'LLL', '30 Fuulbana 2026 14:05'],
+            ['om_ET', 'LL', '30-Ful-2026'],
+            ['om_KE', 'LLL', '30 Fuulbana 2026 14:05'],
         ];
     }
 

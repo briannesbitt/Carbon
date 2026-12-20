@@ -17,7 +17,7 @@ return array_replace_recursive(require __DIR__.'/fa.php', [
     'formats' => [
         'LT' => 'HH:mm',
         'LTS' => 'HH:mm:ss',
-        'L' => 'YYYY-MM-dd',
+        'L' => 'YYYY-MM-DD',
         'LL' => 'YYYY MMM D',
         'LLL' => 'YYYY MMMM D HH:mm',
         'LLLL' => 'YYYY MMMM D, dddd HH:mm',

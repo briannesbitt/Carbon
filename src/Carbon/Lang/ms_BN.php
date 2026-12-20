@@ -16,7 +16,7 @@ return array_replace_recursive(require __DIR__.'/ms.php', [
         'L' => 'D/MM/YY',
         'LL' => 'D MMM YYYY',
         'LLL' => 'D MMMM YYYY, h:mm a',
-        'LLLL' => 'dd MMMM YYYY, h:mm a',
+        'LLLL' => 'DD MMMM YYYY, h:mm a',
     ],
     'meridiem' => ['a', 'p'],
 ]);
