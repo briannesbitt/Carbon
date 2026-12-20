@@ -13,6 +13,9 @@ declare(strict_types=1);
 
 namespace Tests\Localization;
 
+use Carbon\Carbon;
+use Carbon\CarbonInterval;
+use Carbon\CarbonPeriod;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('localization')]
@@ -228,4 +231,38 @@ class CkbTest extends LocalizationTestCase
         // CarbonInterval::create('P1DT3H')->forHumans(true)
         'ڕۆژێک 3 کاتژمێر',
     ];
+
+    public function testZeroCountsUseThePluralForm()
+    {
+        $this->assertSame('0 ساڵ', CarbonInterval::years(0)->locale('ckb')->forHumans(['minimumUnit' => 'year']));
+        $this->assertSame('0 ڕۆژ', CarbonInterval::days(0)->locale('ckb')->forHumans(['minimumUnit' => 'day']));
+        $this->assertSame('0 چرکە', CarbonInterval::seconds(0)->locale('ckb')->forHumans());
+    }
+
+    public function testPeriodRecurrences()
+    {
+        $this->assertSame('یەک جار', CarbonPeriod::create('R1/2018-01-01/P1D')->locale('ckb')->translate('period_recurrences', [], 1));
+        $this->assertSame('دوو جار', CarbonPeriod::create('R2/2018-01-01/P1D')->locale('ckb')->translate('period_recurrences', [], 2));
+        $this->assertSame('5 جار', CarbonPeriod::create('R5/2018-01-01/P1D')->locale('ckb')->translate('period_recurrences', [], 5));
+    }
+
+    public function testTranslateTodayFromSorani()
+    {
+        $this->assertSame('today', Carbon::translateTimeString('ئەمڕۆ', 'ckb', 'en'));
+    }
+
+    public function testWeekdaysMin()
+    {
+        $this->assertSame('ش', Carbon::parse('2018-01-06')->locale('ckb')->isoFormat('dd'));
+        $this->assertSame('ه', Carbon::parse('2018-01-05')->locale('ckb')->isoFormat('dd'));
+    }
+
+    public function testKurdishNumerals()
+    {
+        $date = Carbon::parse('2018-01-04')->locale('ckb');
+
+        $this->assertSame('٠٤', $date->translateNumber(4));
+        $this->assertSame('٢٧', $date->translateNumber(27));
+        $this->assertSame('٢٠١٨', $date->getAltNumber('year'));
+    }
 }
