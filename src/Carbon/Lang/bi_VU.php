@@ -20,9 +20,9 @@ return array_replace_recursive(require __DIR__.'/en.php', [
     ],
     'months' => ['jenuware', 'febwari', 'maj', 'epril', 'mei', 'jun', 'julae', 'ogis', 'septemba', 'oktoba', 'novemba', 'disemba'],
     'months_short' => ['jen', 'feb', 'maj', 'epr', 'mei', 'jun', 'jul', 'ogi', 'sep', 'okt', 'nov', 'dis'],
-    'weekdays' => ['sande', 'mande', 'maj', 'wota', 'fraede', 'sarede'],
-    'weekdays_short' => ['san', 'man', 'maj', 'wot', 'fra', 'sar'],
-    'weekdays_min' => ['san', 'man', 'maj', 'wot', 'fra', 'sar'],
+    'weekdays' => ['sande', 'mande', 'tusde', 'wenesde', 'tosde', 'fraede', 'sarede'],
+    'weekdays_short' => ['san', 'man', 'tus', 'wen', 'tos', 'fra', 'sar'],
+    'weekdays_min' => ['san', 'man', 'tus', 'wen', 'tos', 'fra', 'sar'],
 
     'year' => ':count seven', // less reliable
     'y' => ':count seven', // less reliable
