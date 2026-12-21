@@ -146,8 +146,7 @@ trait Creator
             return clone $date;
         }
 
-        $instance = parent::createFromFormat('U.u', $date->format('U.u'))
-            ->setTimezone($date->getTimezone());
+        $instance = parent::createFromInterface($date);
 
         if ($date instanceof CarbonInterface) {
             $settings = $date->getSettings();
