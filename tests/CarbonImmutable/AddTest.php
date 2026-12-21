@@ -285,6 +285,21 @@ class AddTest extends AbstractTestCase
         );
     }
 
+    public function testAddUTCUnitPreservesMicroseconds()
+    {
+        $date = Carbon::parse('2000-01-01 12:00:10.250000', 'UTC');
+
+        $this->assertSame('12:00:10.250000', $date->addUTCUnit('second', 0)->format('H:i:s.u'));
+        $this->assertSame('12:00:11.125000', $date->addUTCUnit('second', 0.875)->format('H:i:s.u'));
+    }
+
+    public function testAddUTCUnitPreservesMicrosecondsBeforeEpoch()
+    {
+        $date = Carbon::parse('1970-01-01 00:00:00.250000', 'UTC');
+
+        $this->assertSame('1969-12-31 23:59:59.750000', $date->addUTCUnit('second', -0.5)->format('Y-m-d H:i:s.u'));
+    }
+
     public function testAddSecond()
     {
         $this->assertSame(1, Carbon::createFromTime(0, 0, 0)->addSecond()->second);
