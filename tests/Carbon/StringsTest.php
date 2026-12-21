@@ -538,6 +538,12 @@ class StringsTest extends AbstractTestCase
         $this->assertSame('2015', $d->locale('en_US')->isoFormat('G'));
         $this->assertSame('2015', $d->locale('fr')->isoFormat('G'));
 
+        $d = Carbon::parse('2024-12-30');
+        $this->assertSame('25 2025', $d->isoFormat('GG GGGG'));
+        $this->assertSame('25 2025', $d->locale('en_US')->isoFormat('gg gggg'));
+        $this->assertSame('25 2025', $d->locale('fr')->isoFormat('gg gggg'));
+        $this->assertSame('05', Carbon::parse('2005-01-03')->isoFormat('GG'));
+
         $d = Carbon::parse('2017-01-01 22:25:24.182937');
         $this->assertSame('1 18 182 1829 18293 182937 1829370 18293700 182937000', $d->isoFormat('S SS SSS SSSS SSSSS SSSSSS SSSSSSS SSSSSSSS SSSSSSSSS'));
 

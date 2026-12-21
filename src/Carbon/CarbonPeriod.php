@@ -1622,11 +1622,15 @@ class CarbonPeriod extends DatePeriodBase implements Countable, JsonSerializable
     {
         if (!method_exists($className, 'instance')) {
             if (is_a($className, DatePeriod::class, true)) {
+                $end = $this->getEndDate();
+
                 return new $className(
                     $this->rawDate($this->getStartDate()),
                     $this->getDateInterval(),
-                    $this->getEndDate() ? $this->rawDate($this->getIncludedEndDate()) : $this->getRecurrences(),
-                    $this->isStartExcluded() ? DatePeriod::EXCLUDE_START_DATE : 0,
+                    $end ? $this->rawDate($this->getIncludedEndDate()) : $this->getRecurrences(),
+                    ($this->isStartExcluded() ? DatePeriod::EXCLUDE_START_DATE : 0) |
+                    // Since PHP 8.2, DatePeriod can include this end date instead of stopping before it
+                    ($end && \defined('DatePeriod::INCLUDE_END_DATE') ? DatePeriod::INCLUDE_END_DATE : 0),
                 );
             }
 

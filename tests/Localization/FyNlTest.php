@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Tests\Localization;
 
+use Carbon\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('localization')]
@@ -433,4 +434,12 @@ class FyNlTest extends LocalizationTestCase
         // '1d 3h'
         '1 d. 3 o.',
     ];
+
+    public function testShortDayNames()
+    {
+        $days = array_map(static fn (int $day) => Carbon::parse('2026-01-04')->locale('fy_NL')->addDays($day), range(0, 6));
+
+        $this->assertSame(['Si', 'Mo', 'Ti', 'Wo', 'To', 'Fr', 'So'], array_map(static fn (Carbon $date) => $date->isoFormat('ddd'), $days));
+        $this->assertSame(['Si', 'Mo', 'Ti', 'Wo', 'To', 'Fr', 'So'], array_map(static fn (Carbon $date) => $date->isoFormat('dd'), $days));
+    }
 }
