@@ -51,6 +51,7 @@ return [
     'diff_today' => 'bugün',
     'diff_today_regexp' => 'bugün(?:\\s+saat)?',
     'diff_yesterday' => 'dün',
+    'diff_yesterday_regexp' => 'dün(?:\\s+saat)?',
     'diff_tomorrow' => 'yarın',
     'diff_tomorrow_regexp' => 'yarın(?:\\s+saat)?',
     'diff_before_yesterday' => 'evvelsi gün',
