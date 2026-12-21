@@ -87,7 +87,7 @@ class SettersTest extends AbstractTestCase
 
     public function testSet()
     {
-        $d = Carbon::create(2000, 1, 12);
+        $d = Carbon::parse('2000-01-12 00:00:00.123456', 'UTC');
         $d->set([
             'year' => 1995,
             'month' => 4,
@@ -95,6 +95,7 @@ class SettersTest extends AbstractTestCase
         $this->assertSame(1995, $d->year);
         $this->assertSame(4, $d->month);
         $this->assertSame(12, $d->day);
+        $this->assertSame(123456, $d->microsecond);
     }
 
     public function testYearSetter()

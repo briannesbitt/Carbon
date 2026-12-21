@@ -25,6 +25,15 @@ use Tests\AbstractTestCase;
 
 class SettersTest extends AbstractTestCase
 {
+    public function testSetPreservesMicroseconds()
+    {
+        $date = Carbon::parse('2000-01-12 12:30:45.123456', 'UTC');
+        $result = $date->set('minute', 35);
+
+        $this->assertSame('12:35:45.123456', $result->format('H:i:s.u'));
+        $this->assertSame('12:30:45.123456', $date->format('H:i:s.u'));
+    }
+
     public function testYearSetter()
     {
         $this->expectExceptionObject(new ImmutableException(
