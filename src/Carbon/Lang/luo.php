@@ -28,7 +28,7 @@ return array_replace_recursive(require __DIR__.'/en.php', [
 
     'year' => 'higni :count',
     'y' => 'higni :count',
-    'a_year' => ':higni :count',
+    'a_year' => 'higni :count',
 
     'month' => 'dweche :count',
     'm' => 'dweche :count',
