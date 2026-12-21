@@ -1440,7 +1440,7 @@ trait Date
                     $value -= static::MICROSECONDS_PER_SECOND;
                 }
 
-                $result = $result->modify($this->rawFormat('H:i:s.').str_pad((string) round($value), 6, '0', STR_PAD_LEFT));
+                $result = $result->modify($result->rawFormat('H:i:s.').str_pad((string) round($value), 6, '0', STR_PAD_LEFT));
 
                 break;
 

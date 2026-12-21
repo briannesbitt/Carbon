@@ -237,6 +237,17 @@ class SettersTest extends AbstractTestCase
         $d->second = 65;
     }
 
+    #[TestWith([1_250_000, '2024-01-01 00:00:01.250000'])]
+    #[TestWith([-1, '2023-12-31 23:59:59.999999'])]
+    public function testMicrosecondSetterWithWrap(int $microseconds, string $expected)
+    {
+        $date = Carbon::parse('2024-01-01 00:00:00', 'UTC');
+        $result = $date->set('microsecond', $microseconds);
+
+        $this->assertSame($expected, $result->format('Y-m-d H:i:s.u'));
+        $this->assertSame('2024-01-01 00:00:00.000000', $date->format('Y-m-d H:i:s.u'));
+    }
+
     public function testTimestampSetter()
     {
         $this->expectExceptionObject(new RuntimeException(
