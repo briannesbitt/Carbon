@@ -156,10 +156,15 @@ trait Mixin
                         $downContext = $downContext->copy();
                     }
 
+                    $settings = $result->getSettings();
+
+                    // setTimezone() below already applies it; settings() would only shift to the same zone again.
+                    unset($settings['timezone']);
+
                     return $downContext
                         ->setTimezone($result->getTimezone())
                         ->modify($result->format('Y-m-d H:i:s.u'))
-                        ->settings($result->getSettings());
+                        ->settings($settings);
                 }
 
                 if ($downContext instanceof CarbonInterval && $result instanceof CarbonInterval) {
