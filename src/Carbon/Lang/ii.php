@@ -20,7 +20,7 @@ return array_replace_recursive(require __DIR__.'/en.php', [
     'formats' => [
         'LT' => 'h:mm a',
         'LTS' => 'h:mm:ss a',
-        'L' => 'YYYY-MM-dd',
+        'L' => 'YYYY-MM-DD',
         'LL' => 'YYYY MMM D',
         'LLL' => 'YYYY MMMM D h:mm a',
         'LLLL' => 'YYYY MMMM D, dddd h:mm a',
