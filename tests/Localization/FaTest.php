@@ -139,47 +139,47 @@ class FaTest extends LocalizationTestCase
 
         // Carbon::parse('2018-01-01 00:00:00')->isoFormat('Qo Mo Do Wo wo')
         // '1st 1st 1st 1st 1st',
-        ':timeم :timeم :timeم :timeم :timeم',
+        '1م 1م 1م 1م 1م',
 
         // Carbon::parse('2018-01-02 00:00:00')->isoFormat('Do wo')
         // '2nd 1st',
-        ':timeم :timeم',
+        '2م 1م',
 
         // Carbon::parse('2018-01-03 00:00:00')->isoFormat('Do wo')
         // '3rd 1st',
-        ':timeم :timeم',
+        '3م 1م',
 
         // Carbon::parse('2018-01-04 00:00:00')->isoFormat('Do wo')
         // '4th 1st',
-        ':timeم :timeم',
+        '4م 1م',
 
         // Carbon::parse('2018-01-05 00:00:00')->isoFormat('Do wo')
         // '5th 1st',
-        ':timeم :timeم',
+        '5م 1م',
 
         // Carbon::parse('2018-01-06 00:00:00')->isoFormat('Do wo')
         // '6th 1st',
-        ':timeم :timeم',
+        '6م 2م',
 
         // Carbon::parse('2018-01-07 00:00:00')->isoFormat('Do wo')
         // '7th 2nd',
-        ':timeم :timeم',
+        '7م 2م',
 
         // Carbon::parse('2018-01-11 00:00:00')->isoFormat('Do wo')
         // '11th 2nd',
-        ':timeم :timeم',
+        '11م 2م',
 
         // Carbon::parse('2018-02-09 00:00:00')->isoFormat('DDDo')
         // '40th',
-        ':timeم',
+        '40م',
 
         // Carbon::parse('2018-02-10 00:00:00')->isoFormat('DDDo')
         // '41st',
-        ':timeم',
+        '41م',
 
         // Carbon::parse('2018-04-10 00:00:00')->isoFormat('DDDo')
         // '100th',
-        ':timeم',
+        '100م',
 
         // Carbon::parse('2018-02-10 00:00:00', 'Europe/Paris')->isoFormat('h:mm a z')
         // '12:00 am CET',
@@ -223,7 +223,7 @@ class FaTest extends LocalizationTestCase
 
         // Carbon::parse('2018-01-01 00:00:00')->ordinal('hour')
         // '0th',
-        ':timeم',
+        '0م',
 
         // Carbon::now()->subSeconds(1)->diffForHumans()
         // '1 second ago',
