@@ -1426,19 +1426,35 @@ trait Date
             case 'microseconds':
             case 'microsecond':
             case 'micro':
+                if ($value === -INF || $value === INF) {
+                    throw new InvalidArgumentException("Number of $name cannot be $value");
+                }
+
+                if ($value < -1e24) {
+                    throw new InvalidArgumentException("Number of $name cannot be below -1e24");
+                }
+
+                if ($value > 1e24) {
+                    throw new InvalidArgumentException("Number of $name cannot be above 1e24");
+                }
+
                 if (str_starts_with($name, 'milli')) {
                     $value *= 1000;
                 }
 
-                while ($value < 0) {
-                    $result = $result->subSecond();
-                    $value += static::MICROSECONDS_PER_SECOND;
+                $microseconds = fmod($value, static::MICROSECONDS_PER_SECOND);
+
+                if ($microseconds < 0) {
+                    $microseconds += static::MICROSECONDS_PER_SECOND;
                 }
 
-                while ($value >= static::MICROSECONDS_PER_SECOND) {
-                    $result = $result->addSecond();
-                    $value -= static::MICROSECONDS_PER_SECOND;
+                $seconds = (int) round(($value - $microseconds) / static::MICROSECONDS_PER_SECOND);
+
+                if ($seconds !== 0) {
+                    $result = $result->addSeconds($seconds);
                 }
+
+                $value = $microseconds;
 
                 $result = $result->modify($result->rawFormat('H:i:s.').str_pad((string) round($value), 6, '0', STR_PAD_LEFT));
 
