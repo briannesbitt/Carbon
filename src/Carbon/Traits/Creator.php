@@ -713,7 +713,7 @@ trait Creator
         [$format, $time] = self::resolveIsoFormatEras($format, $time, $locale, $translator);
 
         $dayOfYearUsed = false;
-        // The native "S" fails on a missing suffix at the end of the string
+        // The native "S" skips a suffix if there is one, but fails at the end of the string
         $ordinalSuffix = preg_match('/\d(?:st|nd|rd|th)(?![a-z])/i', $time) ? 'S' : '';
         $format = preg_replace_callback('/(?<!\\\\)(\\\\{2})*('.CarbonInterface::ISO_FORMAT_REGEXP.'|[A-Za-z])/', function ($match) use (&$dayOfYearUsed, $ordinalSuffix) {
             [$code] = $match;
@@ -820,6 +820,13 @@ trait Creator
 
             return $format;
         }, $format);
+
+        // The format can have the suffix itself, as in "Do[th]", and the last number can have none
+        $format = preg_replace(
+            '/(?<=[dmz])S(?=(?i:\\\\s\\\\t|\\\\n\\\\d|\\\\r\\\\d|\\\\t\\\\h)'.(ctype_digit(substr($time, -1)) ? '|$' : '').')/',
+            '',
+            $format,
+        );
 
         $date = static::rawCreateFromFormat($format, $time, $timezone);
 
