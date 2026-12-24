@@ -493,6 +493,7 @@ class CreateTest extends AbstractTestCase
             'Mo last without suffix' => ['YYYY Mo', '2020 11', '2020-11-01'],
             'DDDo' => ['YYYY DDDo', '2020 366th', '2020-12-31'],
             'DDDo without suffix' => ['YYYY DDDo', '2020 60', '2020-02-29'],
+            'word that starts like a suffix' => ['YYYYdddd Do', '2020Thursday 2', '2020-01-02'],
         ];
     }
 

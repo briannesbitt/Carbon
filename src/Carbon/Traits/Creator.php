@@ -714,7 +714,7 @@ trait Creator
 
         $dayOfYearUsed = false;
         // The native "S" fails on a missing suffix at the end of the string
-        $ordinalSuffix = preg_match('/\d(?:st|nd|rd|th)/i', $time) ? 'S' : '';
+        $ordinalSuffix = preg_match('/\d(?:st|nd|rd|th)(?![a-z])/i', $time) ? 'S' : '';
         $format = preg_replace_callback('/(?<!\\\\)(\\\\{2})*('.CarbonInterface::ISO_FORMAT_REGEXP.'|[A-Za-z])/', function ($match) use (&$dayOfYearUsed, $ordinalSuffix) {
             [$code] = $match;
 
