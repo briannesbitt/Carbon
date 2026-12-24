@@ -1466,9 +1466,9 @@ trait Date
             case 'hour':
             case 'minute':
             case 'second':
-                [$year, $month, $day, $hour, $minute, $second] = array_map('intval', explode('-', $this->rawFormat('Y-n-j-G-i-s')));
+                [$year, $month, $day, $hour, $minute, $second, $microsecond] = array_map('intval', explode('-', $this->rawFormat('Y-n-j-G-i-s-u')));
                 $$name = self::monthToInt($value, $name);
-                $result = $result->setDateTime($year, $month, $day, $hour, $minute, $second);
+                $result = $result->setDateTime($year, $month, $day, $hour, $minute, $second, $microsecond);
 
                 break;
 
