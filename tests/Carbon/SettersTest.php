@@ -207,6 +207,18 @@ class SettersTest extends AbstractTestCase
         $this->assertSame('2023-04-06 04:50:42 America/Toronto', $date->format('Y-m-d H:i:s e'));
     }
 
+    public function testUnitOfUnitWithDecadesAndCenturies()
+    {
+        $date = Carbon::create(2126, 6, 15, 12, 0, 0, 'UTC');
+        $date->decadeOfCentury = 5;
+
+        $this->assertSame('2156-06-15 12:00:00', $date->format('Y-m-d H:i:s'));
+
+        $date->centuryOfMillennium(3);
+
+        $this->assertSame('2356-06-15 12:00:00', $date->format('Y-m-d H:i:s'));
+    }
+
     public function testUnitOfUnitUnknownMethod()
     {
         $this->expectExceptionObject(new BadMethodCallException(

@@ -1927,6 +1927,13 @@ class DiffTest extends AbstractTestCase
         $this->assertSame(5.5, Carbon::make('2020-08-13 05:00')->diffInUnit('hour', '2020-08-13 10:30'));
     }
 
+    public function testDiffInUnitWithYearMultiples()
+    {
+        $this->assertSame(2.5, Carbon::make('2001-01-01')->diffInUnit('decade', '2026-01-01'));
+        $this->assertSame(1.5, Carbon::make('2001-01-01')->diffInUnit('century', '2151-01-01'));
+        $this->assertSame(1.5, Carbon::make('2001-01-01')->diffInUnit('millennium', '3501-01-01'));
+    }
+
     public function testDiffInUnitException()
     {
         $this->expectException(UnknownUnitException::class);
