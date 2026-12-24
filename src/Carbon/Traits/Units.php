@@ -161,12 +161,13 @@ trait Units
         }
 
         $seconds = (int) $value;
-        $microseconds = (int) round(
+        $microseconds = $this->microsecond + (int) round(
             (abs((float) $value) - abs($seconds)) * ($value < 0 ? -1 : 1) * static::MICROSECONDS_PER_SECOND,
         );
-        $date = $this->setTimestamp($this->getTimestamp() + $seconds);
+        $carry = (int) floor($microseconds / static::MICROSECONDS_PER_SECOND);
 
-        return $microseconds ? $date->addUTCUnit('microsecond', $microseconds) : $date;
+        return parent::setTimestamp($this->getTimestamp() + $seconds + $carry)
+            ->setMicroseconds($microseconds - $carry * static::MICROSECONDS_PER_SECOND);
     }
 
     /**
