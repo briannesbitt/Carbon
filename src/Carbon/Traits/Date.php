@@ -1426,21 +1426,37 @@ trait Date
             case 'microseconds':
             case 'microsecond':
             case 'micro':
+                if ($value === -INF || $value === INF) {
+                    throw new InvalidArgumentException("Number of $name cannot be $value");
+                }
+
+                if ($value < -1e24) {
+                    throw new InvalidArgumentException("Number of $name cannot be below -1e24");
+                }
+
+                if ($value > 1e24) {
+                    throw new InvalidArgumentException("Number of $name cannot be above 1e24");
+                }
+
                 if (str_starts_with($name, 'milli')) {
                     $value *= 1000;
                 }
 
-                while ($value < 0) {
-                    $result = $result->subSecond();
-                    $value += static::MICROSECONDS_PER_SECOND;
+                $microseconds = fmod($value, static::MICROSECONDS_PER_SECOND);
+
+                if ($microseconds < 0) {
+                    $microseconds += static::MICROSECONDS_PER_SECOND;
                 }
 
-                while ($value >= static::MICROSECONDS_PER_SECOND) {
-                    $result = $result->addSecond();
-                    $value -= static::MICROSECONDS_PER_SECOND;
+                $seconds = (int) round(($value - $microseconds) / static::MICROSECONDS_PER_SECOND);
+
+                if ($seconds !== 0) {
+                    $result = $result->addSeconds($seconds);
                 }
 
-                $result = $result->modify($this->rawFormat('H:i:s.').str_pad((string) round($value), 6, '0', STR_PAD_LEFT));
+                $value = $microseconds;
+
+                $result = $result->modify($result->rawFormat('H:i:s.').str_pad((string) round($value), 6, '0', STR_PAD_LEFT));
 
                 break;
 
@@ -1450,9 +1466,9 @@ trait Date
             case 'hour':
             case 'minute':
             case 'second':
-                [$year, $month, $day, $hour, $minute, $second] = array_map('intval', explode('-', $this->rawFormat('Y-n-j-G-i-s')));
+                [$year, $month, $day, $hour, $minute, $second, $microsecond] = array_map('intval', explode('-', $this->rawFormat('Y-n-j-G-i-s-u')));
                 $$name = self::monthToInt($value, $name);
-                $result = $result->setDateTime($year, $month, $day, $hour, $minute, $second);
+                $result = $result->setDateTime($year, $month, $day, $hour, $minute, $second, $microsecond);
 
                 break;
 
@@ -2140,12 +2156,12 @@ trait Date
             'Q' => 'quarter',
             'Qo' => ['ordinal', ['quarter', 'M']],
             'G' => 'isoWeekYear',
-            'GG' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeekYear, 2),
+            'GG' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeekYear % 100, 2),
             'GGG' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeekYear, 3),
             'GGGG' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeekYear, 4),
             'GGGGG' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->isoWeekYear, 5),
             'g' => 'weekYear',
-            'gg' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->weekYear, 2),
+            'gg' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->weekYear % 100, 2),
             'ggg' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->weekYear, 3),
             'gggg' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->weekYear, 4),
             'ggggg' => static fn (CarbonInterface $date) => self::zeroPadSigned($date->weekYear, 5),

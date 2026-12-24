@@ -95,6 +95,35 @@ class LocaleFormatsTest extends AbstractTestCase
         $this->assertSame([], array_values(array_unique($invalid)));
     }
 
+    public function testDayAndMonthNamesAreDistinct()
+    {
+        $duplicates = [];
+
+        foreach (glob(__DIR__.'/../../src/Carbon/Lang/*.php') as $file) {
+            $locale = basename($file, '.php');
+            $date = Carbon::parse('2026-01-04')->locale($locale);
+
+            if ($date->locale !== $locale) {
+                continue;
+            }
+
+            $names = [
+                'dddd' => array_map(static fn (int $day) => $date->copy()->addDays($day)->isoFormat('dddd'), range(0, 6)),
+                'ddd' => array_map(static fn (int $day) => $date->copy()->addDays($day)->isoFormat('ddd'), range(0, 6)),
+                'MMMM' => array_map(static fn (int $month) => $date->copy()->month($month)->isoFormat('MMMM'), range(1, 12)),
+                'MMM' => array_map(static fn (int $month) => $date->copy()->month($month)->isoFormat('MMM'), range(1, 12)),
+            ];
+
+            foreach ($names as $format => $list) {
+                if (\count(array_unique(array_map('mb_strtolower', $list))) !== \count($list)) {
+                    $duplicates[] = "$locale $format: ".implode(', ', $list);
+                }
+            }
+        }
+
+        $this->assertSame([], $duplicates);
+    }
+
     public static function dataForCldrFormats(): array
     {
         return [
@@ -120,6 +149,20 @@ class LocaleFormatsTest extends AbstractTestCase
             ['ps_AF', 'L', '2026/9/30'],
             ['seh', 'LL', '30 de Set de 2026'],
             ['seh', 'LLLL', 'Chitatu, 30 de Setembro de 2026 14:05'],
+            ['en_ISO', 'L', '2026-09-30'],
+            ['ii', 'L', '2026-09-30'],
+            ['mgo', 'L', '2026-09-30'],
+            ['mzn', 'L', '2026-09-30'],
+            ['prg', 'L', '2026-09-30'],
+            ['sn', 'L', '2026-09-30'],
+            ['sv_AX', 'L', '2026-09-30'],
+            ['uz_Arab', 'L', '2026-09-30'],
+            ['vo', 'L', '2026-09-30'],
+            ['ms_BN', 'LLLL', '30 September 2026, 2:05 p'],
+            ['om', 'LL', '30-Ful-2026'],
+            ['om', 'LLL', '30 Fuulbana 2026 14:05'],
+            ['om_ET', 'LL', '30-Ful-2026'],
+            ['om_KE', 'LLL', '30 Fuulbana 2026 14:05'],
         ];
     }
 

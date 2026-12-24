@@ -322,6 +322,15 @@ class CreateTest extends AbstractTestCase
         $this->assertSame($expectedDate->format('Y-m-d H:i'), $date->format('Y-m-d H:i'));
     }
 
+    public function testParseTurkishYesterdayWithTime(): void
+    {
+        Carbon::setTestNow('2018-05-15 20:49:13');
+
+        foreach (['dün saat 14:30', 'dün 14:30'] as $input) {
+            $this->assertSame('2018-05-14 14:30:00', Carbon::parseFromLocale($input, 'tr')->format('Y-m-d H:i:s'));
+        }
+    }
+
     public function testParseFromLocaleWithDefaultLocale()
     {
         Carbon::setLocale('fr');

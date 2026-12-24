@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Tests\Localization;
 
+use Carbon\Carbon;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('localization')]
@@ -228,4 +229,12 @@ class MtTest extends LocalizationTestCase
         // CarbonInterval::create('P1DT3H')->forHumans(true)
         'ġurnata 3 sigħat',
     ];
+
+    public function testMinDayNames()
+    {
+        $this->assertSame(
+            ['Ħd', 'Tn', 'Tl', 'Er', 'Ħm', 'Ġi', 'Si'],
+            array_map(static fn (int $day) => Carbon::parse('2026-01-04')->locale('mt')->addDays($day)->isoFormat('dd'), range(0, 6)),
+        );
+    }
 }

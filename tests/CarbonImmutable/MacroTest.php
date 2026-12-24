@@ -158,6 +158,34 @@ class MacroTest extends AbstractTestCaseWithOldNow
         $this->assertSame('2023-06-12 13:49 Europe/Paris', unserialize(serialize($date))->format('Y-m-d H:i e'));
     }
 
+    public function testTraitMixinKeepsInstantTimezoneLocaleAndSettings()
+    {
+        require_once __DIR__.'/../Fixtures/CarbonTimezoneTrait.php';
+
+        Carbon::mixin(CarbonTimezoneTrait::class);
+
+        // 02:30 happens twice in Europe/Amsterdam on 2026-10-25: first at +02:00, then at +01:00.
+        foreach (['2026-10-25 00:30:00.123456' => '+02:00', '2026-10-25 01:30:00.123456' => '+01:00'] as $utc => $offset) {
+            $date = Carbon::parse($utc, 'UTC')
+                ->locale('fr_CA')
+                ->settings(['monthOverflow' => false, 'toStringFormat' => 'Y-m-d H:i:s.u e']);
+
+            $result = $date->toAppTz(false, 'Europe/Amsterdam');
+
+            $this->assertSame(Carbon::class, \get_class($result));
+            $this->assertSame("2026-10-25 02:30:00.123456 $offset Europe/Amsterdam", $result->format('Y-m-d H:i:s.u P e'));
+            $this->assertSame($date->getTimestamp(), $result->getTimestamp());
+            $this->assertSame('fr_CA', $result->locale);
+            $this->assertSame([
+                'monthOverflow' => false,
+                'toStringFormat' => 'Y-m-d H:i:s.u e',
+                'locale' => 'fr_CA',
+                'timezone' => 'Europe/Amsterdam',
+            ], $result->getSettings());
+            $this->assertSame("$utc UTC", (string) $date);
+        }
+    }
+
     public function testSubClassMacro()
     {
         require_once __DIR__.'/../Fixtures/SubCarbonImmutable.php';

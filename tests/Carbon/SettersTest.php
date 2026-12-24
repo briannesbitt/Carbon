@@ -87,7 +87,7 @@ class SettersTest extends AbstractTestCase
 
     public function testSet()
     {
-        $d = Carbon::create(2000, 1, 12);
+        $d = Carbon::parse('2000-01-12 00:00:00.123456', 'UTC');
         $d->set([
             'year' => 1995,
             'month' => 4,
@@ -95,6 +95,7 @@ class SettersTest extends AbstractTestCase
         $this->assertSame(1995, $d->year);
         $this->assertSame(4, $d->month);
         $this->assertSame(12, $d->day);
+        $this->assertSame(123456, $d->microsecond);
     }
 
     public function testYearSetter()
@@ -327,6 +328,21 @@ class SettersTest extends AbstractTestCase
         $d->setMilliseconds(678);
         $this->assertSame(678, $d->millisecond);
         $this->assertSame(678000, $d->microsecond);
+    }
+
+    #[TestWith(['micro', INF, 'Number of micro cannot be INF'])]
+    #[TestWith(['micro', -INF, 'Number of micro cannot be -INF'])]
+    #[TestWith(['milliseconds', INF, 'Number of milliseconds cannot be INF'])]
+    #[TestWith(['milliseconds', -INF, 'Number of milliseconds cannot be -INF'])]
+    #[TestWith(['microsecond', -2e24, 'Number of microsecond cannot be below -1e24'])]
+    #[TestWith(['millisecond', -2e24, 'Number of millisecond cannot be below -1e24'])]
+    #[TestWith(['microsecond', 2e24, 'Number of microsecond cannot be above 1e24'])]
+    #[TestWith(['millisecond', 2e24, 'Number of millisecond cannot be above 1e24'])]
+    public function testSubSecondSetterOutOfRange(string $unit, float $value, string $message)
+    {
+        $this->expectExceptionObject(new InvalidArgumentException($message));
+
+        Carbon::now()->set($unit, $value);
     }
 
     public function testTimestampSetter()
