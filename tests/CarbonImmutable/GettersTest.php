@@ -456,6 +456,20 @@ class GettersTest extends AbstractTestCase
         $this->assertSame(1, $date->dayOfMinute);
     }
 
+    public function testUnitOfUnitWithDecadesAndCenturies()
+    {
+        $date = Carbon::create(2126, 6, 15);
+
+        $this->assertSame(2, $date->decadeOfCentury);
+        $this->assertSame(12, $date->decadeOfMillennium);
+        $this->assertSame(1, $date->centuryOfMillennium);
+        $this->assertSame(10, $date->decadesInCentury);
+        $this->assertSame(100, $date->decadesInMillennium);
+        $this->assertSame(10, $date->centuriesInMillennium);
+        $this->assertSame(2, $date->decadeOfCentury());
+        $this->assertSame(10, $date->decadesInCentury());
+    }
+
     public function testUnitOfUnitMethod()
     {
         $date = Carbon::createFromDate(2018, 7, 6);
