@@ -60,4 +60,20 @@ class AlternativeNumbersTest extends AbstractTestCase
             CarbonInterval::hours(-6)->locale('fa')->translateNumber(-6),
         );
     }
+
+    public function testArabicAlternativesNumbersUseArabicIndicDigits()
+    {
+        $locales = [
+            'ar_AE', 'ar_BH', 'ar_EG', 'ar_IQ', 'ar_JO', 'ar_KW', 'ar_LB',
+            'ar_OM', 'ar_PS', 'ar_QA', 'ar_SA', 'ar_SD', 'ar_SY', 'ar_YE',
+        ];
+
+        foreach ($locales as $locale) {
+            $interval = CarbonInterval::hour()->locale($locale);
+
+            $this->assertSame('٠١', $interval->translateNumber(1), $locale);
+            $this->assertSame('٣٧', $interval->translateNumber(37), $locale);
+            $this->assertSame('٩٨', $interval->translateNumber(98), $locale);
+        }
+    }
 }
