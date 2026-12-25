@@ -80,6 +80,33 @@ class ToDurationTest extends AbstractTestCase
         $this->assertSame(700_000_000, $duration->nanoseconds);
     }
 
+    public function testConvertNegativeSubSecondIntervalToDuration()
+    {
+        $duration = CarbonInterval::milliseconds(-500)->toDuration();
+
+        $this->assertTrue($duration->negative);
+        $this->assertSame(0, $duration->seconds);
+        $this->assertSame(500_000_000, $duration->nanoseconds);
+
+        $duration = CarbonInterval::microseconds(-500)->toDuration();
+
+        $this->assertTrue($duration->negative);
+        $this->assertSame(0, $duration->seconds);
+        $this->assertSame(500_000, $duration->nanoseconds);
+
+        $duration = CarbonInterval::fromString('-500ms')->toDuration();
+
+        $this->assertTrue($duration->negative);
+        $this->assertSame(0, $duration->seconds);
+        $this->assertSame(500_000_000, $duration->nanoseconds);
+
+        $duration = CarbonInterval::microseconds(-500)->invert()->toDuration();
+
+        $this->assertFalse($duration->negative);
+        $this->assertSame(0, $duration->seconds);
+        $this->assertSame(500_000, $duration->nanoseconds);
+    }
+
     public function testConvertInvertedIntervalToDuration()
     {
         $duration = CarbonInterval::minutes(3)->invert()->toDuration();
