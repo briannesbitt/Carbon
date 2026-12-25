@@ -41,4 +41,17 @@ class CreateTest extends AbstractTestCase
         $this->assertSame(567_123_000, $duration->nanoseconds);
         $this->assertTrue($duration->negative);
     }
+
+    public function testCreateSubSecondNegative(): void
+    {
+        $duration = DurationConverter::createDurationFromSeconds(0, -400_000_000);
+        $this->assertSame(0, $duration->seconds);
+        $this->assertSame(400_000_000, $duration->nanoseconds);
+        $this->assertTrue($duration->negative);
+
+        $duration = DurationConverter::createDurationFromSeconds(0, -400_000_000, true);
+        $this->assertSame(0, $duration->seconds);
+        $this->assertSame(400_000_000, $duration->nanoseconds);
+        $this->assertFalse($duration->negative);
+    }
 }
