@@ -376,9 +376,7 @@ trait Localization
                 }
 
                 if ($indexes !== []) {
-                    // A name is a month if it follows the day of the month, otherwise prefer day names over month names
-                    $isMonthName = preg_match('/(?<![\w:.\/-])\d{1,2}(?:[\s.,\/-]+|\s+(?:of|de)\s+)$/i', substr($subject, 0, $offset));
-                    $bestIndexes = \count($indexes) > 1 && !$isMonthName
+                    $bestIndexes = \count($indexes) > 1 && !self::isMonthName(substr($subject, 0, $offset))
                         ? array_values(array_filter($indexes, static fn ($index) => $index >= $monthNameCount))
                         : [];
                     $index = $bestIndexes[0] ?? $indexes[0];
@@ -391,6 +389,14 @@ trait Localization
             $subject,
             flags: PREG_OFFSET_CAPTURE,
         ), 1, -1);
+    }
+
+    /**
+     * A name is a month if it follows the day of the month, otherwise prefer day names over month names
+     */
+    private static function isMonthName(string $text): bool
+    {
+        return preg_match('/(?<![\w:.\/-])\d{1,2}(?:[\s.,\/-]+|\s+(?:of|de)\s+)$/i', $text) === 1;
     }
 
     private static function getMatchingWordIndexes(array $fromTranslations, string $search): array
