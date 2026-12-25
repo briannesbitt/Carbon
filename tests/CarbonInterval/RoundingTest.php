@@ -138,6 +138,40 @@ class RoundingTest extends AbstractTestCase
         $this->assertSame(24.0, CarbonInterval::days(22)->ceilUnit('day', 6)->totalDays);
     }
 
+    public function testPrecisionNotDividingTheNextUnit()
+    {
+        $this->assertSame(90.0, CarbonInterval::minutes(100)->floor('45 minutes')->totalMinutes);
+        $this->assertSame(90.0, CarbonInterval::minutes(100)->round('45 minutes')->totalMinutes);
+        $this->assertSame(135.0, CarbonInterval::minutes(100)->ceil('45 minutes')->totalMinutes);
+        $this->assertSame(90.0, CarbonInterval::hours(2)->floorMinutes(90)->totalMinutes);
+        $this->assertSame(180.0, CarbonInterval::hours(2)->ceilMinutes(90)->totalMinutes);
+
+        $this->assertSame(30.0, CarbonInterval::hours(30)->floor('5 hours')->totalHours);
+        $this->assertSame(30.0, CarbonInterval::hours(30)->round('5 hours')->totalHours);
+        $this->assertSame(30.0, CarbonInterval::hours(30)->ceil('5 hours')->totalHours);
+        $this->assertSame(36.0, CarbonInterval::seconds(132954)->floor('36 hours')->totalHours);
+        $this->assertSame(
+            -190.0,
+            CarbonInterval::make('7 days 23 hours')->invert()->floor('5 hours')->totalHours,
+        );
+
+        $this->assertSame(63.0, CarbonInterval::seconds(65)->floor('7 seconds')->totalSeconds);
+        $this->assertSame(1200.0, CarbonInterval::milliseconds(1300)->floorMilliseconds(400)->totalMilliseconds);
+        $this->assertSame(1200000.0, CarbonInterval::microseconds(1300000)->floorMicroseconds(400000)->totalMicroseconds);
+    }
+
+    public function testPrecisionDividingTheNextUnit()
+    {
+        $this->assertSame(90.0, CarbonInterval::minutes(100)->floor('15 minutes')->totalMinutes);
+        $this->assertSame(105.0, CarbonInterval::minutes(100)->ceil('15 minutes')->totalMinutes);
+        $this->assertSame(30.0, CarbonInterval::hours(32)->floor('6 hours')->totalHours);
+        $this->assertSame(0.0, CarbonInterval::seconds(0)->ceil('45 minutes')->totalMinutes);
+        $this->assertSame(
+            '1 month 2 days 5 hours',
+            CarbonInterval::make('1 month 2 days 7 hours')->floor('5 hours')->forHumans(),
+        );
+    }
+
     public function testRoundCarbonInstanceToIntervalInNonDefaultLocale()
     {
         $interval15m = CarbonInterval::fromString('PT15M')->locale('es');
