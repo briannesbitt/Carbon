@@ -435,6 +435,8 @@ trait Options
      * Throw if local settings restored by unserialize() hold callables,
      * or drop them when unserializing inside LocalSettingSafetyException::skip().
      *
+     * @SuppressWarnings(PHPMD.UnusedLocalVariable)
+     *
      * @throws LocalSettingSafetyException
      */
     protected function rejectUnsafeLocalSettings(): void
