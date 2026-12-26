@@ -586,6 +586,12 @@ trait Comparison
             return $other->year === $this->year && $other->quarter === $this->quarter;
         }
 
+        if ($unit === /* @call isSameUnit */ 'decade') {
+            $other = $this->resolveCarbon($date);
+
+            return floor($other->year / static::YEARS_PER_DECADE) === floor($this->year / static::YEARS_PER_DECADE);
+        }
+
         $units = [
             // @call isSameUnit
             'year' => 'Y',

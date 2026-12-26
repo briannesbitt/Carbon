@@ -311,12 +311,15 @@ class IsTest extends AbstractTestCase
     public function testIsSameDecadeTrue()
     {
         $this->assertTrue(Carbon::now()->isSameDecade(Carbon::now()));
+        $this->assertTrue(Carbon::parse('2020-01-01')->isSameDecade('2029-12-31 23:59:59.999999'));
         $this->assertTrue(Carbon::now()->isSameUnit('millennium', Carbon::now()));
     }
 
     public function testIsSameDecadeFalse()
     {
         $this->assertFalse(Carbon::now()->isSameDecade(Carbon::now()->subDecade()));
+        $this->assertFalse(Carbon::parse('2020-01-01')->isSameDecade('2019-12-31 23:59:59.999999'));
+        $this->assertFalse(Carbon::parse('2029-12-31')->isSameDecade('2030-01-01'));
         $this->assertFalse(Carbon::now()->isSameUnit('millennium', Carbon::now()->subMillennia(2)));
     }
 
