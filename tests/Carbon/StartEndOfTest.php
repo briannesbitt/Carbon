@@ -437,6 +437,30 @@ class StartEndOfTest extends AbstractTestCase
         $this->assertCarbon($dt, 3000, 12, 31, 23, 59, 59);
     }
 
+    #[TestWith([2026, 2020, 2001, 2001])]
+    #[TestWith([1, 0, 1, 1])]
+    #[TestWith([0, 0, -99, -999])]
+    #[TestWith([-1, -10, -99, -999])]
+    #[TestWith([-10, -10, -99, -999])]
+    #[TestWith([-99, -100, -99, -999])]
+    #[TestWith([-100, -100, -199, -999])]
+    #[TestWith([-1000, -1000, -1099, -1999])]
+    #[TestWith([-1001, -1010, -1099, -1999])]
+    public function testDecadeCenturyAndMillenniumBoundariesOfNegativeYears(
+        int $year,
+        int $decade,
+        int $century,
+        int $millennium,
+    ) {
+        $dt = Carbon::create($year, 6, 15, 1, 2, 3);
+        $this->assertCarbon($dt->avoidMutation()->startOfDecade(), $decade, 1, 1, 0, 0, 0);
+        $this->assertCarbon($dt->avoidMutation()->endOfDecade(), $decade + 9, 12, 31, 23, 59, 59);
+        $this->assertCarbon($dt->avoidMutation()->startOfCentury(), $century, 1, 1, 0, 0, 0);
+        $this->assertCarbon($dt->avoidMutation()->endOfCentury(), $century + 99, 12, 31, 23, 59, 59);
+        $this->assertCarbon($dt->avoidMutation()->startOfMillennium(), $millennium, 1, 1, 0, 0, 0);
+        $this->assertCarbon($dt->avoidMutation()->endOfMillennium(), $millennium + 999, 12, 31, 23, 59, 59);
+    }
+
     public function testStartOfQuarterIsFluid()
     {
         $dt = Carbon::now();
