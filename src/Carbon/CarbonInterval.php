@@ -663,7 +663,6 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
     public static function createFromFormat(string $format, ?string $interval)
     {
         $instance = new static(0);
-        $length = mb_strlen($format);
 
         if (preg_match('/s([,.])([uv])$/', $format, $match)) {
             $interval = explode($match[1], $interval);
@@ -674,18 +673,44 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
 
         $interval = $interval ?? '';
 
-        for ($index = 0; $index < $length; $index++) {
-            $expected = mb_substr($format, $index, 1);
-            $nextCharacter = mb_substr($interval, 0, 1);
+        if ($format === '') {
+            if ($interval !== '') {
+                throw new ParseErrorException('end of string', $interval);
+            }
+
+            return $instance;
+        }
+
+        // Split both strings once so each step is O(1) instead of re-scanning/copying the strings.
+        $formatCharacters = self::splitCharacters($format);
+        $characters = $interval === '' ? [] : self::splitCharacters($interval);
+        $count = \count($characters);
+        $position = 0;
+
+        foreach ($formatCharacters as $expected) {
+            $nextCharacter = $characters[$position] ?? '';
             $unit = static::$formats[$expected] ?? null;
 
             if ($unit) {
-                if (!preg_match('/^-?\d+/', $interval, $match)) {
+                $end = $position;
+
+                if (($characters[$end] ?? '') === '-') {
+                    $end++;
+                }
+
+                $digitsStart = $end;
+
+                while ($end < $count && self::isAsciiDigit($characters[$end])) {
+                    $end++;
+                }
+
+                if ($end === $digitsStart) {
                     throw new ParseErrorException('number', $nextCharacter);
                 }
 
-                $interval = mb_substr($interval, mb_strlen($match[0]));
-                $instance->$unit += (int) ($match[0]);
+                $number = implode('', \array_slice($characters, $position, $end - $position));
+                $position = $end;
+                $instance->$unit += (int) $number;
 
                 continue;
             }
@@ -699,13 +724,13 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
                 );
             }
 
-            $interval = mb_substr($interval, 1);
+            $position++;
         }
 
-        if ($interval !== '') {
+        if ($position < $count) {
             throw new ParseErrorException(
                 'end of string',
-                $interval
+                implode('', \array_slice($characters, $position))
             );
         }
 
@@ -3055,5 +3080,43 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
 
             $this->add($unit, $floatValue - $base);
         }
+    }
+
+    /**
+     * Split a string into characters the same way successive mb_substr() calls would.
+     *
+     * @return string[]
+     */
+    private static function splitCharacters(string $string): array
+    {
+        // Since PHP 8.3, mb_substr() replaces invalid sequences, mb_scrub() does the same.
+        if (PHP_VERSION_ID >= 80300) {
+            $string = mb_scrub($string);
+        }
+
+        if (\function_exists('mb_str_split')) {
+            return mb_str_split($string);
+        }
+
+        // @codeCoverageIgnoreStart
+        // PHP < 7.4 with symfony/polyfill-mbstring < 1.12
+        if (mb_internal_encoding() === 'UTF-8' && mb_check_encoding($string, 'UTF-8')) {
+            return preg_split('//u', $string, -1, PREG_SPLIT_NO_EMPTY);
+        }
+
+        $characters = [];
+        $length = mb_strlen($string);
+
+        for ($index = 0; $index < $length; $index++) {
+            $characters[] = mb_substr($string, $index, 1);
+        }
+
+        return $characters;
+        // @codeCoverageIgnoreEnd
+    }
+
+    private static function isAsciiDigit(string $character): bool
+    {
+        return \strlen($character) === 1 && $character >= '0' && $character <= '9';
     }
 }

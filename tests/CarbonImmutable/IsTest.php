@@ -909,6 +909,11 @@ class IsTest extends AbstractTestCase
         $this->assertFalse(Carbon::hasFormat('30/12/2019', 'm/d/Y'));
         $this->assertFalse(Carbon::hasFormat('12/30/2019', 'd/m/Y'));
 
+        // Timezone don't open to extra text
+        $this->assertFalse(
+            Carbon::hasFormat('2020-09-01 12:00:00 UTC and something', 'Y-m-d H:i:s e')
+        );
+
         $this->assertTrue(Carbon::hasFormat('2012-12-04 22:59.32130', 'Y-m-d H:s.vi'));
     }
 

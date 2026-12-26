@@ -12,6 +12,7 @@
 namespace Carbon\Traits;
 
 use Carbon\CarbonInterface;
+use Carbon\Exceptions\LocalSettingSafetyException;
 use DateTimeInterface;
 use Throwable;
 
@@ -94,7 +95,7 @@ trait Options
         's' => '([0-5][0-9])',
         'u' => '([0-9]{1,6})',
         'v' => '([0-9]{1,3})',
-        'e' => '([a-zA-Z]{1,5})|([a-zA-Z]*\\/[a-zA-Z]*)',
+        'e' => '(([a-zA-Z]{1,5})|([a-zA-Z]*\\/[a-zA-Z]*))',
         'I' => '(0|1)',
         'O' => '([+-](1[0123]|0[0-9])[0134][05])',
         'P' => '([+-](1[0123]|0[0-9]):[0134][05])',
@@ -428,6 +429,29 @@ trait Options
         }
 
         return $settings;
+    }
+
+    /**
+     * Throw if local settings restored by unserialize() hold callables,
+     * or drop them when unserializing inside LocalSettingSafetyException::skip().
+     *
+     * @SuppressWarnings(PHPMD.UnusedLocalVariable)
+     *
+     * @throws LocalSettingSafetyException
+     */
+    protected function rejectUnsafeLocalSettings(): void
+    {
+        $settings = [];
+
+        foreach (LocalSettingSafetyException::getUnsafeProperties() as $property) {
+            $settings[$property] = $this->$property ?? null;
+        }
+
+        $safeSettings = LocalSettingSafetyException::filter($settings, static::class);
+
+        foreach (array_diff_key($settings, $safeSettings) as $property => $value) {
+            $this->$property = null;
+        }
     }
 
     /**

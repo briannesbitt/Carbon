@@ -184,6 +184,10 @@ abstract class AbstractTranslator extends Translation\Translator
      */
     public function getLocalesFiles($prefix = '')
     {
+        if (!preg_match('/^[a-z0-9@_.-]*$/', $prefix)) {
+            return [];
+        }
+
         $files = [];
 
         foreach ($this->getDirectories() as $directory) {
