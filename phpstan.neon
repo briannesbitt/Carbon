@@ -44,6 +44,10 @@ parameters:
             message: '#^Instantiated class Doctrine\\DBAL\\Platforms\\MySQL57Platform not found\.#'
             paths:
                 - tests/Doctrine/CarbonTypesTest.php
+        -
+            message: '#^Call to an undefined method Carbon\\CarbonInterface::rejectUnsafeLocalSettings\(\)\.#'
+            paths:
+                - tests/CarbonPeriod/SerializationSafetyBackportTest.php
     excludePaths:
         - '*/src/Carbon/Laravel/ServiceProvider.php'
         - '*/src/Carbon/PHPStan/*'
