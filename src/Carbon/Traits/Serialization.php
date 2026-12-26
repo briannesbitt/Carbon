@@ -204,6 +204,9 @@ trait Serialization
             // @codeCoverageIgnoreEnd
         }
 
+        // All the properties are restored on PHP < 7.4, including the local settings
+        $this->rejectUnsafeLocalSettings();
+
         $this->constructedObjectId = spl_object_hash($this);
 
         if (isset($this->dumpLocale)) {

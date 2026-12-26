@@ -12,6 +12,7 @@
 namespace Carbon\Traits;
 
 use Carbon\CarbonInterface;
+use Carbon\Exceptions\LocalSettingSafetyException;
 use DateTimeInterface;
 use Throwable;
 
@@ -428,6 +429,27 @@ trait Options
         }
 
         return $settings;
+    }
+
+    /**
+     * Throw if local settings restored by unserialize() hold callables,
+     * or drop them when unserializing inside LocalSettingSafetyException::skip().
+     *
+     * @throws LocalSettingSafetyException
+     */
+    protected function rejectUnsafeLocalSettings(): void
+    {
+        $settings = [];
+
+        foreach (LocalSettingSafetyException::getUnsafeProperties() as $property) {
+            $settings[$property] = $this->$property ?? null;
+        }
+
+        $safeSettings = LocalSettingSafetyException::filter($settings, static::class);
+
+        foreach (array_diff_key($settings, $safeSettings) as $property => $value) {
+            $this->$property = null;
+        }
     }
 
     /**

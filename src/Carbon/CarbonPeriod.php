@@ -16,8 +16,10 @@ use Carbon\Exceptions\InvalidCastException;
 use Carbon\Exceptions\InvalidIntervalException;
 use Carbon\Exceptions\InvalidPeriodDateException;
 use Carbon\Exceptions\InvalidPeriodParameterException;
+use Carbon\Exceptions\LocalSettingSafetyException;
 use Carbon\Exceptions\NotACarbonClassException;
 use Carbon\Exceptions\NotAPeriodException;
+use Carbon\Exceptions\PeriodFilterSafetyException;
 use Carbon\Exceptions\UnknownGetterException;
 use Carbon\Exceptions\UnknownMethodException;
 use Carbon\Exceptions\UnreachableException;
@@ -2359,6 +2361,53 @@ class CarbonPeriod implements Iterator, Countable, JsonSerializable
     public function jsonSerialize()
     {
         return $this->toArray();
+    }
+
+    /**
+     * Reject unsafe values restored on unserialize() called.
+     *
+     * Unserializing object can lead to arbitrary execution of period filters, and assignation
+     * of unvalidated values to properties. Filters must refer to built-in period or date methods,
+     * the date class must implement CarbonInterface and local settings must not hold callables.
+     *
+     * @throws NotACarbonClassException|PeriodFilterSafetyException|LocalSettingSafetyException
+     *
+     * @return void
+     */
+    #[ReturnTypeWillChange]
+    public function __wakeup()
+    {
+        if (isset($this->dateClass)) {
+            NotACarbonClassException::expectCarbonInterface($this->dateClass);
+        }
+
+        if (\is_array($this->filters) && PeriodFilterSafetyException::isDetectionEnabled()) {
+            foreach ($this->filters as $tuple) {
+                $callback = \is_array($tuple) ? ($tuple[0] ?? null) : null;
+
+                if (!\is_array($callback)) {
+                    throw new PeriodFilterSafetyException('custom filters');
+                }
+
+                $subject = $callback[0] ?? null;
+
+                if (
+                    (\is_string($subject) || \is_object($subject))
+                    && (
+                        is_a($subject, self::class, true)
+                        || is_a($subject, DatePeriod::class, true)
+                        || is_a($subject, DateInterval::class, true)
+                        || is_a($subject, DateTimeInterface::class, true)
+                    )
+                ) {
+                    continue;
+                }
+
+                throw new PeriodFilterSafetyException('filters not referring to date method');
+            }
+        }
+
+        $this->rejectUnsafeLocalSettings();
     }
 
     /**
