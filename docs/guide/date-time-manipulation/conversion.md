@@ -20,7 +20,6 @@ $copy = $dt->cast(MySubClass::class);
 // Since 2.23.0, cast() can also take as argument any class that extend DateTime or DateTimeImmutable
 
 echo get_class($copy).': '.$copy; // Same as MySubClass::instance($dt)
-
 ```
 
 You can use the method `carbonize` to transform many things into a `Carbon` instance based on a given source instance used as reference on need. It returns a new instance.
@@ -37,5 +36,4 @@ var_dump($dt->carbonize(CarbonPeriod::create('2019-12-10', '2020-01-05')));
 // If you pass a DateInterval or CarbonInterval, it will add the interval to
 // the reference object
 var_dump($dt->carbonize(CarbonInterval::days(3)));
-
 ```

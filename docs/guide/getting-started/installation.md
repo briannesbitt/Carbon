@@ -5,7 +5,6 @@ order: 2
 # Installation
 ### With Composer
 Use the following command to install with composer.
-
 ```
 composer require nesbot/carbon
 ```
@@ -22,7 +21,6 @@ printf("Now: %s", Carbon::now());
 ```
 
 If you wish you can create the following `composer.json` file and run `composer install` to install it.
-
 ```
 {
     "require": {

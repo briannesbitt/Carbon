@@ -98,6 +98,10 @@ foreach ($period as $key => $date) {
 echo implode(', ', $dates);
 ```
 
+::: warning Security
+`CarbonPeriod` enhances `DatePeriod`, but it's not adding security filters. Passing unvalidated input to `CarbonPeriod` (interval/start/end/recurrence) is as dangerous as to `DatePeriod`, without validation, an attacker will be able to trigger infinite or very long loops. Periods containing user-influencable component should be limited (in time or number of iterations).
+:::
+
 Just as DatePeriod, the CarbonPeriod supports [ISO 8601 time interval specification](https://en.wikipedia.org/wiki/ISO_8601#Time_intervals).
 
 Note that the native DatePeriod treats recurrences as a number of times to repeat the interval. Thus it will give one less result when the start date is excluded. Introduction of custom filters in CarbonPeriod made it even more difficult to know the number of results. For that reason we changed the implementation slightly, and recurrences are treated as an overall limit for number of returned dates.

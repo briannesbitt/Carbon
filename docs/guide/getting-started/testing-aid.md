@@ -30,13 +30,11 @@ echo Carbon::now();
 Carbon::withTestNow('2010-09-15', static function () {
     echo Carbon::now();
 });
-
 ```
 
 A more meaning full example:
 
 ```php
-
 class SeasonalProduct
 {
     protected $price;
@@ -65,7 +63,6 @@ echo $product->getPrice();
 Carbon::setTestNow(Carbon::parse('first day of May 2000'));
 echo $product->getPrice();
 Carbon::setTestNow();
-
 ```
 
 Relative phrases are also mocked according to the given "now" instance.
@@ -79,7 +76,6 @@ echo new Carbon('next wednesday');
 echo new Carbon('last friday');
 echo new Carbon('this thursday');
 Carbon::setTestNow(); // always clear it !
-
 ```
 
 Since Carbon 2.56.0, `setTestNow()` no longer impact the timezone of the `Carbon::now()` instance you'll get. This was done because in real life, `Carbon::now()` returns a date with the timezone from `date_default_timezone_get()`. And tests should reflect this.
@@ -93,7 +89,6 @@ Carbon::setTestNowAndTimezone('2022-01-24 10:45', 'America/Toronto');
 echo Carbon::now()->format('Y-m-d e');
 Carbon::setTestNow(); // clear time mock
 date_default_timezone_set('UTC'); // restore default timezone
-
 ```
 
 The list of words that are considered to be relative modifiers are:
@@ -115,7 +110,6 @@ Be aware that similar to the next(), previous() and modify() methods some of the
 
 ```php
 echo Carbon::parse('2012-9-5 23:26:11.223', 'Europe/Paris')->timezone->getName();
-
 ```
 
 [See Carbonite for more advanced Carbon testing features.](https://github.com/kylekatarnls/carbonite)
@@ -149,5 +143,4 @@ Carbonite::rewind('1 microsecond');
 var_dump($holidays->isEnded());
 
 Carbonite::release(); // Release time after each test
-
 ```

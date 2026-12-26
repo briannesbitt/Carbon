@@ -125,7 +125,6 @@ echo Carbon::create(2018, 2, 23, 0, 0, 0)->nextWeekday();
 echo Carbon::create(2018, 2, 23, 0, 0, 0)->previousWeekday();
 echo Carbon::create(2018, 2, 21, 0, 0, 0)->nextWeekendDay();
 echo Carbon::create(2018, 2, 21, 0, 0, 0)->previousWeekendDay();
-
 ```
 
 Rounding is also available for any unit:
@@ -167,5 +166,4 @@ $dt = new Carbon('2012-01-31');
 echo $dt->floorUnit('month')->format('Y-m-d');
 $dt = new Carbon('2012-01-31');
 echo $dt->ceilUnit('month', 4)->format('Y-m-d');
-
 ```

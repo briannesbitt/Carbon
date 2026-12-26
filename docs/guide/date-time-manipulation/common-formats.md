@@ -32,5 +32,4 @@ echo $dt->toRfc3339String();
 echo $dt->toRfc7231String();
 echo $dt->toRssString();
 echo $dt->toW3cString();
-
 ```

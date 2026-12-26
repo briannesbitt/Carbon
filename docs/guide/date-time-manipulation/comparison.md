@@ -62,7 +62,6 @@ var_dump($first < $second);
 var_dump($first->lte($second));
 var_dump($first->lessThanOrEqualTo($second));
 var_dump($first <= $second);
-
 ```
 
 Those methods use natural comparisons offered by PHP `$date1 == $date2` so all of them will ignore milli/micro-seconds before PHP 7.1, then take them into account starting with 7.1.
@@ -80,7 +79,6 @@ var_dump(Carbon::create(2012, 9, 5, 5)->isBetween($first, $second, false));
 var_dump(Carbon::create(2012, 9, 5, 5)->betweenIncluded($first, $second));
 var_dump(Carbon::create(2012, 9, 5, 5)->betweenExcluded($first, $second));
 // All those methods are also available on CarbonInterval
-
 ```
 
 Woah! Did you forget min() and max() ? Nope. That is covered as well by the suitably named `min()` and `max()` methods or `minimum()` and `maximum()` aliases. As usual the default parameter is now if null is specified.
@@ -123,13 +121,11 @@ echo $dt3->closest($dt2, $dt1);
 echo $dt1->farthest($dt2, $dt3);
 echo $dt2->farthest($dt1, $dt3);
 echo $dt3->farthest($dt2, $dt1);
-
 ```
 
 To handle the most used cases there are some simple helper functions that hopefully are obvious from their names. For the methods that compare to `now()` (ex. isToday()) in some manner, the `now()` is created in the same timezone as the instance.
 
 ```php
-
 $dt = Carbon::now();
 $dt2 = Carbon::createFromDate(1987, 4, 23);
 
@@ -210,7 +206,6 @@ var_dump($born->isBirthday($yesCake));
 var_dump($overTheHill->isBirthday()); // default compare it to today!
 
 // isStartOfX, isEndOfX, isCurrentX, isSameX, isNextX and isLastX are available for each unit
-
 ```
 
 The methods `isStartOfMillisecond`, `isEndOfMillisecond`, `isStartOfSecond`, `isEndOfSecond`, `isStartOfMinute`, `isEndOfMinute`, `isStartOfHour`, `isEndOfHour`, `isStartOfDay` and `isEndOfDay` will use 1 microsecond as the default interval to be considered as the start/end, which means `isEndOfDay` returns `true` only for 23:59:59.999999, `false` for 23:59:59.999998.

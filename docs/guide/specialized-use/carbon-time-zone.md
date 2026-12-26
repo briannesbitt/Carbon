@@ -3,7 +3,6 @@
 Starting with Carbon 2, timezones are now handled with a dedicated class `CarbonTimeZone` extending [DateTimeZone](https://www.php.net/manual/en/class.datetimezone.php).
 
 ```php
-
 $tz = new CarbonTimeZone('Europe/Zurich'); // instance way
 $tz = CarbonTimeZone::create('Europe/Zurich'); // static way
 
@@ -37,7 +36,6 @@ echo $tz->toOffsetName($winter);
 echo "\n";
 $summer = Carbon::parse('2018-07-01');
 echo $tz->toOffsetName($summer);
-
 ```
 
 The default timezone is given by [date\_default\_timezone\_get](https://www.php.net/manual/en/function.date-default-timezone-get.php) so it will be driven by the INI settings [date.timezone](https://www.php.net/manual/en/datetime.configuration.php#ini.date.timezone) but you really should override it at application level using [date\_default\_timezone\_set](https://www.php.net/manual/en/function.date-default-timezone-set.php) and you should set it to `"UTC"`, if you're temped to or already use an other timezone as default, please read the following article: [Always Use UTC Dates And Times](https://medium.com/@kylekatarnls/always-use-utc-dates-and-times-8a8200ca3164).
@@ -47,7 +45,6 @@ It explains why UTC is a reliable standard. And this best-practice is even more 
 While, region timezone ("Continent/City") can have [DST](https://en.wikipedia.org/wiki/Daylight_saving_time) and so have variable offset during the year, offset timezone have constant fixed offset:
 
 ```php
-
 $tz = CarbonTimeZone::create('+03:00'); // full string
 $tz = CarbonTimeZone::create(3); // or hour integer short way
 
@@ -77,13 +74,11 @@ echo $tz->toOffsetName($winter);
 echo "\n";
 $summer = Carbon::parse('2018-07-01');
 echo $tz->toOffsetName($summer);
-
 ```
 
 You also can convert region timezones to offset timezones and reciprocally.
 
 ```php
-
 $tz = new CarbonTimeZone(7);
 
 
@@ -94,13 +89,11 @@ echo $tz;
 echo "\n";
 $tz = $tz->toOffsetTimeZone();
 echo $tz;
-
 ```
 
 You can create a `CarbonTimeZone` from mixed values using `instance()` method.
 
 ```php
-
 $tz = CarbonTimeZone::instance(new \DateTimeZone('Europe/Paris'));
 
 
@@ -131,7 +124,6 @@ try {
 }
 
 echo $error;
-
 ```
 
 The same way, `Carbon::create()` return `false` if you pass an incorrect value (such as a negative month) but it throws an exception in strict mode. `Carbon::createStrict()` is like `create()` but throws an exception even if not in strict mode.

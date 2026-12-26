@@ -12,7 +12,6 @@ ISO methods follow the ISO 8601 norm, meaning weeks start with Monday and the fi
 week of the year is the one containing January 4th.
 
 ```php
-
 $en = CarbonImmutable::now()->locale('en_US');
 $ar = CarbonImmutable::now()->locale('ar');
 
@@ -89,5 +88,4 @@ var_dump($en->isoWeekYear(null, 6, 12));
 var_dump($en->weekYear(2016, 6, 12)->format('Y-m-d H:i'));
 var_dump($en->isoWeekYear(2016, 6, 12)->format('Y-m-d H:i'));
 // Then you can see using a method or its ISO variant return identical results
-
 ```

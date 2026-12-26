@@ -137,7 +137,6 @@ echo CarbonImmutable::now()->locale('fr_FR')->startOfWeek()->dayName;
 echo CarbonImmutable::now()->locale('fr_FR@Cinema')->startOfWeek()->dayName;
 echo CarbonImmutable::now()->locale('en_US')->startOfWeek()->dayName;
 echo CarbonImmutable::now()->locale('en_US@Cinema')->startOfWeek()->dayName;
-
 ```
 
 ### Strict timezone

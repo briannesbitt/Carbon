@@ -20,7 +20,6 @@ var_dump(Carbon::DAYS_PER_WEEK);
 var_dump(Carbon::HOURS_PER_DAY);
 var_dump(Carbon::MINUTES_PER_HOUR);
 var_dump(Carbon::SECONDS_PER_MINUTE);
-
 ```
 
 ```php
@@ -28,5 +27,4 @@ $dt = Carbon::createFromDate(2012, 10, 6);
 if ($dt->dayOfWeek === Carbon::SATURDAY) {
     echo 'Place bets on Ottawa Senators Winning!';
 }
-
 ```

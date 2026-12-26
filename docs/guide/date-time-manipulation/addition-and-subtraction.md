@@ -253,7 +253,6 @@ echo $dt->copy()->subMonths(2);
 
 // Call the method with true to allow overflow again
 Carbon::resetMonthsOverflow(); // same as Carbon::useMonthsOverflow(true);
-
 ```
 
 The method `Carbon::shouldOverflowMonths()` allows you to know if the overflow is currently enabled.

@@ -5,7 +5,6 @@ You may be familiar with the macro concept if you are used to working with Larav
 Call the `Carbon::macro()` method with the name of your macro as the first argument and a closure as the second argument. This will make the closure action available on all Carbon instances.
 
 ```php
-
 Carbon::macro('diffFromYear', static function ($year, $absolute = false, $short = false, $parts = 1) {
 	return self::this()->diffForHumans(Carbon::create($year, 1, 1, 0, 0, 0), $absolute, $short, $parts);
 });
@@ -25,7 +24,6 @@ echo Carbon::parse('2020-01-12 12:00:00')->diffFromYear(2019, true, true, 5);
 // Can also be called statically, in this case self::this() = Carbon::now()
 echo "\n";
 echo Carbon::diffFromYear(2017);
-
 ```
 
 Note that the closure is preceded by `static` and uses `self::this()` (available since version 2.25.0) instead of `$this`. This is the standard way to create Carbon macros, and this also applies to macros on other classes (`CarbonImmutable`, `CarbonInterval` and `CarbonPeriod`).
@@ -41,7 +39,6 @@ The sad part is IDE will not natively your macro method (no auto-completion for 
 Macros are the perfect tool to output dates with some settings or user preferences.
 
 ```php
-
 // Let assume you get user settings from the browser or preferences stored in a database
 $userTimezone = 'Europe/Paris';
 $userLanguage = 'fr_FR';
@@ -62,13 +59,11 @@ echo "\n";
 echo Carbon::tomorrow()->formatForUser();
 echo "\n";
 echo Carbon::now()->subDays(3)->formatForUser();
-
 ```
 
 Macros can also be grouped in classes and be applied with `mixin()`
 
 ```php
-
 class BeerDayCarbonMixin
 {
 	public function nextBeerDay()
@@ -94,13 +89,11 @@ $date = Carbon::parse('First saturday of December 2018');
 echo $date->previousBeerDay();
 echo "\n";
 echo $date->nextBeerDay();
-
 ```
 
 Since Carbon 2.23.0, it's also possible to shorten the mixin syntax using traits:
 
 ```php
-
 trait BeerDayCarbonTrait
 {
 	public function nextBeerDay()
@@ -122,7 +115,6 @@ $date = Carbon::parse('First saturday of December 2018');
 echo $date->previousBeerDay();
 echo "\n";
 echo $date->nextBeerDay();
-
 ```
 
 You can check if a macro (mixin included) is available with `hasMacro()` and retrieve the macro closure with `getMacro()`
@@ -132,7 +124,6 @@ var_dump(Carbon::hasMacro('previousBeerDay'));
 var_dump(Carbon::hasMacro('diffFromYear'));
 echo "\n";
 var_dump(Carbon::hasMacro('dontKnowWhat'));
-
 ```
 
 A macro starting with `get` followed by an uppercase letter will automatically provide a dynamic getter whilst a macro starting with `set` and followed by an uppercase letter will provide a dynamic setter:
@@ -171,13 +162,11 @@ $date->schoolYear++;
 var_dump($date->format('Y-m-d'));
 $date->schoolYear = 2020;
 var_dump($date->format('Y-m-d'));
-
 ```
 
 You can also intercept any other call with generic macro:
 
 ```php
-
 Carbon::genericMacro(static function ($method) {
 	// As an example we will convert firstMondayOfDecember into first Monday Of December to get strings that
 	// DateTime can parse.
@@ -207,13 +196,11 @@ echo $date->nextSunday();
 echo "\n";
 echo $date->lastMondayOfPreviousMonth();
 Carbon::resetMacros(); // resetMacros remove all macros and generic macro declared statically
-
 ```
 
 And guess what? all macro methods are also available on [`CarbonInterval`](../specialized-use/carbon-interval.html) and [`CarbonPeriod`](../specialized-use/carbon-period.html) classes.
 
 ```php
-
 CarbonInterval::macro('twice', static function () {
 	return self::this()->times(2);
 });
@@ -221,18 +208,15 @@ CarbonInterval::macro('twice', static function () {
 echo CarbonInterval::day()->twice()->forHumans();
 $interval = CarbonInterval::hours(2)->addMinutes(15)->twice();
 echo $interval->forHumans(['short' => true]);
-
 ```
 
 ```php
-
 CarbonPeriod::macro('countWeekdays', static function () {
 	return self::this()->filter('isWeekday')->count();
 });
 
 echo CarbonPeriod::create('2017-11-01', '2017-11-30')->countWeekdays();
 echo CarbonPeriod::create('2017-12-01', '2017-12-31')->countWeekdays();
-
 ```
 
 ## 📦 Carbon extension libraries
@@ -248,7 +232,6 @@ Check [Carbonite](https://github.com/kylekatarnls/carbonite) for more advanced C
 ## 🙌 More macros and mixins below shared by users
 
 ```php
-
 class CurrentDaysCarbonMixin
 {
 	/**
@@ -304,25 +287,21 @@ dumpDateList(Carbon::getCurrentWeekDays());
 dumpDateList(Carbon::getCurrentMonthDays());
 dumpDateList(Carbon::now()->subMonth()->getCurrentWeekDays());
 dumpDateList(Carbon::now()->subMonth()->getCurrentMonthDays());
-
 ```
 
 _Credit: [meteguerlek](https://github.com/meteguerlek) ([#1191](https://github.com/briannesbitt/Carbon/pull/1191))._
 
 ```php
-
 Carbon::macro('toAtomStringWithNoTimezone', static function () {
 	return self::this()->format('Y-m-d\TH:i:s');
 });
 
 echo Carbon::parse('2021-06-16 20:08:34')->toAtomStringWithNoTimezone();
-
 ```
 
 _Credit: [afrojuju1](https://github.com/afrojuju1) ([#1063](https://github.com/briannesbitt/Carbon/pull/1063))._
 
 ```php
-
 Carbon::macro('easterDate', static function ($year) {
 	return Carbon::createMidnightDate($year, 3, 21)->addDays(easter_days($year));
 });
@@ -332,7 +311,6 @@ echo Carbon::easterDate(2016)->format('d/m');
 echo Carbon::easterDate(2017)->format('d/m');
 echo Carbon::easterDate(2018)->format('d/m');
 echo Carbon::easterDate(2019)->format('d/m');
-
 ```
 
 _Credit: [andreisena](https://github.com/andreisena), [36864](https://github.com/36864) ([#1052](https://github.com/briannesbitt/Carbon/pull/1052))._
@@ -340,7 +318,6 @@ _Credit: [andreisena](https://github.com/andreisena), [36864](https://github.com
 Check [cmixin/business-day](https://github.com/kylekatarnls/business-day) for a more complete holidays handler.
 
 ```php
-
 Carbon::macro('datePeriod', static function ($startDate, $endDate) {
 	return new \DatePeriod($startDate, new \DateInterval('P1D'), $endDate);
 });
@@ -355,7 +332,6 @@ _Credit: [reinink](https://github.com/reinink) ([#132](https://github.com/briann
 Since Carbon 3.15.0, the Buddhist Era is also available without a macro using the era tokens of `isoFormat()` with the `th` locale, see [Eras](/guide/getting-started/localization#eras).
 
 ```php
-
 Carbon::macro('formatBuddhist', static function (string $format): string {
 	$self = self::this();
 
@@ -385,13 +361,11 @@ Carbon::macro('formatBuddhist', static function (string $format): string {
 
 echo Carbon::parse('2024-02-29 10.55.32')->formatBuddhist('Y-m-d H:i:s');
 echo Carbon::parse('2024-02-29 10.55.32')->formatBuddhist('d/m/y');
-
 ```
 
 _From on original idea of: [mean-cj](https://github.com/mean-cj) ([#2954](https://github.com/briannesbitt/Carbon/issues/2954))._
 
 ```php
-
 class UserTimezoneCarbonMixin
 {
 	public $userTimeZone;
@@ -446,7 +420,6 @@ Carbon::setUserTimezone('America/Toronto');
 
 echo Carbon::createFromTime(12, 0, 0, 'UTC')->tzFormat('H:i');
 echo Carbon::createFromTime(15, 0, 0, 'UTC')->tzFormat('H:i');
-
 ```
 
 _Credit: [thiagocordeiro](https://github.com/thiagocordeiro) ([#927](https://github.com/briannesbitt/Carbon/pull/927))._
@@ -454,7 +427,6 @@ _Credit: [thiagocordeiro](https://github.com/thiagocordeiro) ([#927](https://git
 Whilst using a macro is the recommended way to add new methods or behaviour to Carbon, you can go further and extend the class itself which allows some alternative ways to override the primary methods; parse, format and createFromFormat.
 
 ```php
-
 class MyDateClass extends Carbon
 {
 	protected static $formatFunction = 'translatedFormat';
@@ -490,7 +462,6 @@ $date = MyDateClass::rawParse('2001-02-01', 'UTC')->locale('pt');
 
 echo $date->format('jS F y');
 echo "\n";
-
 ```
 
 The following macro allow you to choose a timezone using only the city name (omitting continent). Perfect to make your unit tests more fluent:
@@ -522,5 +493,4 @@ Carbon::macro('goTo', function (string $city) {
 echo Carbon::now()->goTo('Chicago')->tzName;
 echo "\n";
 echo Carbon::now()->goTo('Buenos Aires')->tzName;
-
 ```

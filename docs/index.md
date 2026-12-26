@@ -53,7 +53,6 @@ if (Carbon::now()->isWeekend()) {
     echo 'Party!';
 }
 echo Carbon::now()->subMinutes(2)->diffForHumans(); // '2 minutes ago'
-
 ```
 
 ### Sponsors

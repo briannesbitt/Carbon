@@ -32,7 +32,13 @@ echo "\n";
 echo CarbonInterval::createFromDateString('3 months');
 ```
 
+::: warning Performance
+CPU cost for `createFromFormat()` will depend on the length of the format, if this format is user-influenced in your application, you must limit the length of the input string.
+:::
+
+::: info Carbon 2
 Be careful, Carbon 2 accepts only integer unit values by default, which means: `CarbonInterval::days(3.5)` produces a \[3 days and 0 hours\] interval. In Carbon 3, it will cascade decimal part to smaller units. To enable this behavior in Carbon 2, you can call `CarbonInterval::enableFloatSetters();`.
+:::
 
 ```php
 // Allow decimal numbers

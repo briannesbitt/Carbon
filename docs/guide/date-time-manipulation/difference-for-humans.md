@@ -59,7 +59,6 @@ echo Carbon::parse('2019-08-03')->diffForHumans('2019-08-13');
 echo Carbon::parse('2000-01-01 00:50:32')->diffForHumans('@946684800');
 
 echo Carbon::create(2018, 2, 26, 4, 29, 43)->longRelativeDiffForHumans(Carbon::create(2016, 6, 21, 0, 0, 0), 6);
-
 ```
 
 You can also change the locale of the string using `$date->locale('fr')` before the diffForHumans() call. See the [localization](../getting-started/localization.html) section for more detail.
@@ -69,7 +68,6 @@ You can also change the locale of the string using `$date->locale('fr')` before 
 Since 2.9.0 diffForHumans() parameters can be passed as an array:
 
 ```php
-
 echo Carbon::now()->diffForHumans(['options' => 0]);
 echo "\n";
 // default options:
@@ -150,7 +148,6 @@ echo $now->copy()->subHour()->diffForHumans([
 // Before 2.9.0, you need to pass parameters as ordered parameters:
 // ->diffForHumans($other, $syntax, $short, $parts, $options)
 // and 'join' was not supported
-
 ```
 
 If the argument is omitted or set to `null`, only `Carbon::NO_ZERO_DIFF` is enabled. Available options are:

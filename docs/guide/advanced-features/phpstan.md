@@ -13,7 +13,6 @@ parameters:
 ```
 
 If you're using Laravel, you can consider using [larastan](https://github.com/nunomaduro/larastan) which provides a complete support of Laravel features in PHPStan (including Carbon macros). Alternatively to include the neon file, you can install **phpstan/extension-installer**:
-
 ```
 composer require --dev phpstan/phpstan phpstan/extension-installer
 ```

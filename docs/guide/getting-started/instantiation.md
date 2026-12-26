@@ -18,13 +18,11 @@ $carbon = new Carbon(new \DateTime('first day of January 2008'), new \DateTimeZo
 //   - DateTimeInterface instance (that includes DateTime, DateTimeImmutable or an other Carbon instance)
 // All those are available right in the constructor, other creator methods can be found
 // in the "Reference" panel searching for "create".
-
 ```
 
 You'll notice above that the timezone (2nd) parameter was passed as a string rather than a `\DateTimeZone` instance. All DateTimeZone parameters have been augmented so you can pass a DateTimeZone instance, string or integer offset to GMT and the timezone will be created for you. This is shown again in the next example which also introduces the `now()` function.
 
 ```php
-
 $now = Carbon::now(); // will use timezone as set with date_default_timezone_set
 // PS: we recommend you to work with UTC as default timezone and only use
 // other timezones (such as the user timezone) on display
@@ -53,7 +51,6 @@ $date->utcOffset(180);
 echo $date->tzName;
 echo "\n";
 echo $date->utcOffset();
-
 ```
 
 If you really love your fluid method calls and get frustrated by the extra line or ugly pair of brackets necessary when using the constructor you'll enjoy the `parse` method.
@@ -62,7 +59,6 @@ If you really love your fluid method calls and get frustrated by the extra line 
 echo (new Carbon('first day of December 2008'))->addWeeks(2);
 echo "\n";
 echo Carbon::parse('first day of December 2008')->addWeeks(2);
-
 ```
 
 The string passed to `Carbon::parse` or to `new Carbon` can represent a relative time (next sunday, tomorrow, first day of next month, last year) or an absolute time (first day of December 2008, 2017-01-06). You can test if a string will produce a relative or absolute date with `Carbon::hasRelativeKeywords()`.
@@ -92,13 +88,11 @@ echo $tomorrow;
 echo "\n";
 $yesterday = Carbon::yesterday();
 echo $yesterday;
-
 ```
 
 The next group of static helpers are the `createXXX()` helpers. Most of the static `create` functions allow you to provide as many or as few arguments as you want and will provide default values for all others. Generally default values are the current date, time or timezone. Higher values will wrap appropriately but invalid values will throw an `InvalidArgumentException` with an informative message. The message is obtained from an [DateTime::getLastErrors()](https://php.net/manual/en/datetime.getlasterrors.php) call.
 
 ```php
-
 $year = 2000; $month = 4; $day = 19;
 $hour = 20; $minute = 30; $second = 15; $tz = 'Europe/Madrid';
 echo Carbon::createFromDate($year, $month, $day, $tz)."\n";
@@ -107,13 +101,11 @@ echo Carbon::createFromTime($hour, $minute, $second, $tz)."\n";
 echo Carbon::createFromTimeString("$hour:$minute:$second", $tz)."\n";
 echo Carbon::create($year, $month, $day, $hour, $minute, $second, $tz)."\n";
 
-
 ```
 
 `createFromDate()` will default the time to now. `createFromTime()` will default the date to today. `create()` will default any null parameter to the current respective value. As before, the `$tz` defaults to the current timezone and otherwise can be a DateTimeZone instance or simply a string timezone value. The only special case is for `create()` that has minimum value as default for missing argument but default on current value when you pass explicitly `null`.
 
 ```php
-
 $xmasThisYear = Carbon::createFromDate(null, 12, 25);  // Year defaults to current year
 $Y2K = Carbon::create(2000, 1, 1, 0, 0, 0); // equivalent to Carbon::createMidnightDate(2000, 1, 1)
 $alsoY2K = Carbon::create(1999, 12, 31, 24);
@@ -132,7 +124,6 @@ Carbon::createFromDate(2019, 4); // 2019-04-15
 // If we are the 31th of October, as 31th April does not exist, it overflows to May:
 Carbon::createFromDate(2019, 4); // 2019-05-01
 // That's why you simply should not use Carbon::createFromDate() with only 2 parameters (1 or 3 are safe, but no 2)
-
 ```
 
 Create exceptions occurs on such negative values but not on overflow, to get exceptions on overflow, use `createSafe()`
@@ -147,7 +138,6 @@ try {
 } catch (\Carbon\Exceptions\InvalidDateException $exp) {
 	echo $exp->getMessage();
 }
-
 ```
 
 Note 1: 2018-02-29 also throws an exception while 2020-02-29 does not since 2020 is a leap year.
@@ -183,6 +173,10 @@ var_dump(Carbon::hasFormat('21/05/1975', 'd#m#Y!'));
 var_dump(Carbon::hasFormat('21#05#1975!', 'd#m#Y!'));
 ```
 
+::: warning Security
+`hasFormat()` and `hasFormatWithModifiers()` are purely informative about either the string looks like the given format, `canBeCreatedFromFormat()` actually try to create it so a try-catch around `createFromFormat()` is equivalent (and recommended if you plan to call `createFromFormat()` next anyway), receiving `true` from those methods means the string is safe to create a Carbon object with, but in any case it implies it's safe for other usages (display in HTML, inject in SQL queries, etc.) Carbon methods in general are scoped to date purpose, and it's the application responsibility to sanitize/filter/validate strings that are also used in other places.
+:::
+
 You can create instances from [unix timestamps](https://en.wikipedia.org/wiki/Unix_time). `createFromTimestamp()` create a Carbon instance equal to the given timestamp and will set the timezone to the given timezone as second parameter, or to UTC if non given (since Carbon 3) (in previous versions it defaulted to `date_default_timezone_get()`). It supports int, float or string containing one or more numbers (like the one produced by `microtime()`) so it can also set microseconds with no precision lost. The third, `createFromTimestampMs()`, accepts a timestamp in milliseconds instead of seconds. Negative timestamps are also allowed.
 
 ```php
@@ -194,7 +188,6 @@ echo Carbon::createFromTimestampUTC('0.198956 1601735792')->format('Y-m-d\TH:i:s
 echo Carbon::createFromTimestampMs(1)->format('Y-m-d\TH:i:s.uP');
 echo Carbon::createFromTimestampMs('1601735792198.956', 'Europe/London')->format('Y-m-d\TH:i:s.uP');
 echo Carbon::createFromTimestampMsUTC('0.956 1601735792198')->format('Y-m-d\TH:i:s.uP');
-
 ```
 
 You can also create a `copy()` of an existing Carbon instance. As expected the date, time and timezone values are all copied to the new instance.
@@ -218,7 +211,6 @@ echo $dt->diffInYears($dt->addYear());
 // You can use avoidMutation() which will copy() only if the given date
 // is mutable:
 echo $dt->diffInYears($dt->avoidMutation()->addYear());
-
 ```
 
 You can use `nowWithSameTz()` on an existing Carbon instance to get a new instance at now in the same timezone.
@@ -230,7 +222,6 @@ $meeting = Carbon::createFromTime(19, 15, 00, 'Africa/Johannesburg');
 echo 'Meeting starts at '.$meeting->format('H:i').' in Johannesburg.';
 // now in Johannesburg
 echo "It's ".$meeting->nowWithSameTz()->format('H:i').' right now in Johannesburg.';
-
 ```
 
 Finally, if you find yourself inheriting a `\DateTime` instance from another library, fear not! You can create a `Carbon` instance via a friendly `instance()` method. Or use the even more flexible method `make()` which can return a new Carbon instance from a DateTime, Carbon or from a string, else it just returns null.
@@ -240,7 +231,6 @@ $dt = new \DateTime('first day of January 2008'); // <== instance from another A
 $carbon = Carbon::instance($dt);
 echo get_class($carbon);
 echo $carbon->toDateTimeString();
-
 ```
 
 <details>
@@ -265,7 +255,6 @@ $date->modify('00:00:00.987654');
 echo $date->format('u');
 // display 987654 in PHP >= 7.1
 // display 123456 before PHP 7.1
-
 ```
 
 To work around this limitation in Carbon, we append microseconds when calling `now` in PHP < 7.1, but this feature can be disabled on demand (no effect in PHP >= 7.1):
@@ -280,7 +269,6 @@ Carbon::useMicrosecondsFallback(true); // default value
 var_dump(Carbon::isMicrosecondsFallbackEnabled()); // true
 
 echo Carbon::now()->micro; // microtime in all PHP version
-
 ```
 
 </details>

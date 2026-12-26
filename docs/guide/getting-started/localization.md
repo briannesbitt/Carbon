@@ -7,7 +7,6 @@ order: 3
 You can customize translations:
 
 ```php
-
 // we recommend to use custom language name/variant
 // rather than overriding an existing language
 // to avoid conflict such as "en_Boring" in the example below:
@@ -33,13 +32,11 @@ $translator->setTranslations([
 
 
 echo $date1->locale($boringLanguage)->diffForHumans($date2);
-
 ```
 
 You can use fallback locales by passing in order multiple ones to `locale()`:
 
 ```php
-
 \Carbon\Translator::get('xx')->setTranslations([
 	'day' => ':count Xday',
 ]);
@@ -52,7 +49,6 @@ $date = Carbon::now()->locale('xx', 'xy', 'es')->sub('3 days 6 hours 40 minutes'
 
 
 echo $date->ago(['parts' => 3]);
-
 ```
 
 In the example above, it will try to find translations in "xx" in priority, then in "xy" if missing, then in "es", so here, you get "Xday" from "xx", "Yhour" from "xy", and "hace" and "minutos" from "es".
@@ -81,7 +77,6 @@ var_dump(Carbon::localeHasShortUnits('zh_TW'));
 // Support period syntax (X times, every X, from X, to X)
 var_dump(Carbon::localeHasPeriodSyntax('en'));
 var_dump(Carbon::localeHasPeriodSyntax('zh_TW'));
-
 ```
 
 So, here is the new recommended way to handle internationalization with Carbon.
@@ -96,7 +91,6 @@ echo "\n";
 echo $date->monthName;
 echo "\n";
 echo $date->isoFormat('LLLL');
-
 ```
 
 The `->locale()` method only change the language for the current instance and has precedence over global settings. We recommend you this approach so you can't have conflict with other places or third-party libraries that could use Carbon. Nevertheless, to avoid calling `->locale()` each time, you can use factories.
@@ -123,7 +117,6 @@ $johnDateFactory->make($move)->calendar()."\n";
 echo $toDisplay;
 
 echo $notificationForJohn;
-
 ```
 
 You can call any static Carbon method on a factory (make, now, yesterday, tomorrow, parse, create, etc.) Factory (and FactoryImmutable that generates CarbonImmutable instances) are the best way to keep things organized and isolated. As often as possible we recommend you to work with UTC dates, then apply locally (or with a factory) the timezone and the language before displaying dates to the user.
@@ -154,7 +147,6 @@ $b = Carbon::now();
 
 var_dump($a->getClock()->unwrap() === $factory);
 var_dump($b->getClock());
-
 ```
 
 `settings()` also allow to pass local macros:
@@ -169,7 +161,6 @@ $date = Carbon::parse('Today 12:34:56')->settings([
 echo $date->lastSecondDigit();
 var_dump($date->hasLocalMacro('lastSecondDigit'));
 // You can also retrieve the macro closure using ->getLocalMacro('lastSecondDigit')
-
 ```
 
 Factory settings can be changed afterward with `setSettings(array $settings)` or to merge new settings with existing ones `mergeSettings(array $settings)` and the class to generate can be initialized as the second argument of the construct then changed later with `setClassName(string $className)`.
@@ -187,7 +178,6 @@ $factory
 
 var_dump($factory->now()->locale);
 var_dump(get_class($factory->now()));
-
 ```
 
 Previously there was `Carbon::setLocale` that set globally the locale. But as for our other static setters, we highly discourage you to use it. It breaks the principle of isolation because the configuration will apply for every class that uses Carbon.
@@ -203,7 +193,6 @@ echo "\n";
 echo $date->isoFormat('MMM Do YY');
 echo "\n";
 echo $date->isoFormat('YYYY [escaped] YYYY');
-
 ```
 
 You can also create date from ISO formatted strings:
@@ -211,7 +200,6 @@ You can also create date from ISO formatted strings:
 ```php
 $date = Carbon::createFromIsoFormat('!YYYY-MMMM-D h:mm:ss a', '2019-January-3 6:33:24 pm', 'UTC');
 echo $date->isoFormat('M/D/YY HH:mm');
-
 ```
 
 `->isoFormat` use contextualized methods for day names and month names as they can have multiple forms in some languages, see the following examples:
@@ -253,7 +241,6 @@ echo $date->isoFormat('Do MMMM', 'MMMM YYYY');
 echo "\n";
 echo $date->isoFormat('MMMM YYYY', 'Do MMMM');
 echo "\n";
-
 ```
 
 Here is the complete list of available replacements (examples given with `$date = Carbon::parse('2017-01-05 17:04:05.084512');`):
@@ -268,7 +255,6 @@ When you use macro-formats with `createFromIsoFormat` you can specify a locale t
 ```php
 $date = Carbon::createFromIsoFormat('LLLL', 'Monday 11 March 2019 16:28', null, 'fr');
 echo $date->isoFormat('M/D/YY HH:mm');
-
 ```
 
 ### Eras
@@ -292,7 +278,6 @@ echo "\n";
 echo $date->locale('th')->eraName();
 echo "\n";
 echo $date->locale('th')->eraNarrow();
-
 ```
 
 Locales keep their default macro-formats (`L`, `LL`, etc.), but you can override them to display the year of the era:
@@ -306,7 +291,6 @@ Translator::get('th')->setTranslations([
 
 echo Carbon::parse('2024-02-29')->locale('th')->isoFormat('LL');
 Translator::get('th')->resetMessages();
-
 ```
 
 You can also define eras in a custom locale. Like in moment.js, each era has a `since` date, an `until` date (or `INF`/`-INF`), an `offset` (the year of the era on the `since` date) and its names:
@@ -322,7 +306,6 @@ Translator::get('en_Japan')->setTranslations([
 echo Carbon::parse('2019-04-30')->locale('en_Japan')->isoFormat('NNNN y');
 echo "\n";
 echo Carbon::parse('2026-09-30')->locale('en_Japan')->isoFormat('NNNN y');
-
 ```
 
 The same tokens can be used to create dates with `createFromIsoFormat()` and `createFromLocaleIsoFormat()`. The year of the era is converted to a Gregorian year before the string is parsed, so February 29 is checked against the right year. Without an `N` token, the era of the current date in the locale is used:
@@ -333,7 +316,6 @@ echo "\n";
 echo Carbon::createFromLocaleIsoFormat('D/M/y', 'th', '30/9/2569')->format('Y-m-d');
 echo "\n";
 echo Carbon::createFromIsoFormat('!y-MM-DD N', '1-01-01 BC')->format('Y-m-d');
-
 ```
 
 An era name the locale doesn't know, or a year outside its era, throws an `InvalidFormatException`. Only Gregorian years from 0 to 9999 can be created this way.
@@ -357,7 +339,6 @@ echo "\n";
 echo $date->add('8 days')->calendar();
 echo "\n";
 echo $date->locale('fr')->calendar();
-
 ```
 
 If you know momentjs, then it works the same way. You can pass a reference date as second argument, else now is used. And you can customize one or more formats using the second argument (formats to pass as array keys are: sameDay, nextDay, nextWeek, lastDay, lastWeek and sameElse):
@@ -369,8 +350,6 @@ $date2 = CarbonImmutable::parse('2018-01-02 8:00:00');
 echo $date1->calendar($date2, [
 	'lastDay' => '[Previous day at] LT',
 ]);
-
-
 ```
 
 [Click here](#supported-locales) to get an overview of the `echo count(Carbon::getAvailableMacroLocales());`{render} locales (and `echo count(Carbon::getAvailableLocales());`{render} regional variants) supported by the last Carbon version.
@@ -388,7 +367,6 @@ If you prefer the [`date()` pattern](https://php.net/manual/en/function.date.php
 $date = Carbon::parse('2018-03-16 15:45')->locale('uk');
 
 echo $date->translatedFormat('g:i a l jS F Y');
-
 ```
 
 Be warned that some letters like `W` are not supported because they are not safely translatable and `translatedFormat` offers shorter syntax but less possibilities than `isoFormat()`.
@@ -413,7 +391,6 @@ echo "\n";
 
 // When you set a custom format() method you still can access the native method using rawFormat()
 echo $date->rawFormat('D');
-
 ```
 
 You can translate a string from a language to another using dates translations available in Carbon:
@@ -431,15 +408,16 @@ echo "\n";
 // - CarbonInterface::TRANSLATE_ALL (all above)
 // You can combine them with pipes: like below (translate units and days but not months and meridiem):
 echo Carbon::translateTimeString('mercredi 8 juillet + 3 jours', 'fr', 'nl', CarbonInterface::TRANSLATE_DAYS | CarbonInterface::TRANSLATE_UNITS);
-
-
 ```
+
+::: warning Performance
+CPU cost for `translateTimeString()` will depend on the length of the given string, if you pass user input to it, limit the length of the input string.
+:::
 
 If input locale is not specified, `Carbon::getLocale()` is used instead. If output locale is not specified, `"en"` is used instead. You also can translate using the locale of the instance with:
 
 ```php
 echo Carbon::now()->locale('fr')->translateTimeStringTo('mercredi 8 juillet + 3 jours', 'nl');
-
 
 ```
 
@@ -451,7 +429,6 @@ $date = Carbon::parseFromLocale('mercredi 6 mars 2019 + 3 jours', 'fr', 'UTC'); 
 // if you don't pass the locale parameter, Carbon::getLocale() (current global locale) is used.
 
 echo $date->isoFormat('LLLL');
-
 ```
 
 You can also use "today", "today at 8:00", "yesterday", "after tomorrow", etc. equivalents in the given language.
@@ -462,7 +439,6 @@ Or with custom format using `createFromLocaleFormat` (use the [`date()` pattern]
 $date = Carbon::createFromLocaleFormat('!d/F/y', 'fr', '25/Août/19', 'Europe/Paris'); // timezone is optional
 
 echo $date->isoFormat('LLLL');
-
 ```
 
 The equivalent method using ISO format is `createFromLocaleIsoFormat`:
@@ -471,7 +447,6 @@ The equivalent method using ISO format is `createFromLocaleIsoFormat`:
 $date = Carbon::createFromLocaleIsoFormat('!DD/MMMM/YY', 'fr', '25/Août/19', 'Europe/Paris'); // timezone is optional
 
 echo $date->isoFormat('LLLL');
-
 ```
 
 To get some interesting info about languages (such as complete ISO name or native name, region (for example to be displayed in a languages selector), you can use `getAvailableLocalesInfo`.
@@ -524,18 +499,15 @@ var_dump($srCyrlInfo->getFullNativeDescription());
 // You can also access directly regions/languages lists:
 var_dump(\Carbon\Language::all()['zh']);
 var_dump(\Carbon\Language::regions()['TW']);
-
 ```
 
 If ever you have to change globally the locale for a particular process, you should use `executeWithLocale` to encapsulate this process. This way, even if an exception is thrown the global locale with be set back to its previous value.
 
 ```php
-
 Carbon::executeWithLocale('fr', function () {
 	echo CarbonInterval::create(2, 1)->forHumans() . "\n";
 	echo Carbon::parse('-2 hours')->diffForHumans();
 });
-
 ```
 ### Symfony Translator details
 
@@ -562,7 +534,6 @@ $translator->resetMessages();
 // To restore the initial settings simply recall setDirectories with the original list:
 $translator->setDirectories($directories);
 
-
 ```
 
 Then you can find all language files across those directories.
@@ -575,13 +546,11 @@ var_dump($translator->getAvailableLocales()); // af, ar, etc.
 // You can also filter files/locales starting with a given prefix:
 echo implode(', ', array_map('basename', $translator->getLocalesFiles('fr')));
 echo implode(', ', $translator->getAvailableLocales('fr'));
-
 ```
 
 You can access some dynamic properties translated by calling following methods with the name of the base property.
 
 ```php
-
 $date = Carbon::parse('2018-02-25 14:00');
 
 echo $date->locale('af_ZA')->meridiem();
@@ -606,13 +575,11 @@ echo $date->locale('fr_CH')->ordinal('isoWeek', 'w');
 echo "\n";
 echo $date->locale('fr_CH')->ordinal('day', 'd');
 echo "\n";
-
 ```
 
 Finally, you can get and set messages from the internal cache:
 
 ```php
-
 $translator = Translator::get('en');
 
 echo Carbon::now()->addSeconds(312)->setLocalTranslator($translator)->diffForHumans();
@@ -627,7 +594,6 @@ $translator->setMessages('en', [
 echo Carbon::now()->addSeconds(312)->setLocalTranslator($translator)->diffForHumans();
 echo "\n";
 echo $translator->getMessages('en')['from_now'];
-
 ```
 
 `setMessages` is equivalent to `setTranslations` but you can omit the locale as it will use the current one, so we recommend to use it when you can as in [this previous example](#localization).

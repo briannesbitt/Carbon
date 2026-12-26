@@ -7,7 +7,6 @@ title: Symfony
 ### Installation
 
 Use composer from your Symfony project root directory to install Carbon:
-
 ```
 composer require nesbot/carbon
 ```
@@ -17,7 +16,6 @@ composer require nesbot/carbon
 Since its version 2.32.0, Carbon provides Doctrine types pre-configuration.
 
 Add Carbon to datetime types in **config/packages/doctrine.yaml**:
-
 ```
 doctrine:
     dbal:
@@ -31,7 +29,6 @@ Now when you will add a field in an ORM entity with the type **datetime** or **d
 As Carbon is mostly compatible with DateTime, it should not break anything and you're still able to retrieve the raw DateTime object using `->toDateTime()` or `->toDateTimeImmutable()`.
 
 It's still possible to use carbon types keeping original datetime/datetime\_immutable types using:
-
 ```
 doctrine:
     dbal:

@@ -47,7 +47,6 @@ $interval = $dt->diffAsCarbonInterval($dt->copy()->subYears(3), false);
 // except $absolute is true by default for diffAsCarbonInterval and false for diff
 // $absolute parameter allow to get signed value if false, or always positive if true
 echo ($interval->invert ? 'minus ' : 'plus ') . $interval->years;
-
 ```
 
 These methods have int-truncated results. That means `diffInMinutes` returns 1 for any difference between 1 included and 2 excluded. But same methods are available for float results:
@@ -69,7 +68,6 @@ echo Carbon::parse('2000-01-15')->floatDiffInMonths('2000-02-24');
 echo Carbon::parse('2000-02-15 12:00')->floatDiffInMonths('2000-03-24 06:00');
 // floatDiffInYears apply the same logic (and so different results with leap years)
 echo Carbon::parse('2000-02-15 12:00')->floatDiffInYears('2010-03-24 06:00');
-
 ```
 
 ::: warning
@@ -83,7 +81,6 @@ Be careful of `floatDiffInMonths()` which can gives you a lower result (`number 
 ```php
 $date = new \DateTime('2014-03-30 00:00:00', new \DateTimeZone('Europe/London')); // DST off
 echo $date->modify('+25 hours')->format('H:i'); // (DST on, 24 hours only have been actually added)
-
 ```
 
 Carbon follow this behavior too for add/sub/diff seconds/minutes/hours. But we provide methods to works with _real_ hours using timestamp:
@@ -120,7 +117,6 @@ echo $date->floatDiffInRealMonths('2019-10-28 12:30:00');
 echo $date->floatDiffInMonths('2019-10-28 12:30:00');
 echo $date->floatDiffInRealYears('2019-10-28 12:30:00');
 echo $date->floatDiffInYears('2019-10-28 12:30:00');
-
 ```
 
 The same way you can use `addRealX()` and `subRealX()` on any unit.
@@ -128,7 +124,6 @@ The same way you can use `addRealX()` and `subRealX()` on any unit.
 There are also special filter functions `diffInDaysFiltered()`, `diffInHoursFiltered()` and `diffFiltered()`, to help you filter the difference by days, hours or a custom interval. For example to count the weekend days between two instances:
 
 ```php
-
 $dt = Carbon::create(2014, 1, 1);
 $dt2 = Carbon::create(2014, 12, 31);
 $daysForExtraCoding = $dt->diffInDaysFiltered(function(Carbon $date) {
@@ -172,7 +167,6 @@ echo $date1->diffInWeeks($date2);
 echo $date1->diffInMonths($date2);
 echo $date1->diffInQuarters($date2);
 echo $date1->diffInYears($date2);
-
 ```
 
 All diffIn\*Filtered method take 1 callable filter as required parameter and a date object as optional second parameter, if missing, now is used. You may also pass true as third parameter to get absolute values.
@@ -218,5 +212,4 @@ var_dump(Carbon::getWeekStartsAt());
 var_dump(Carbon::getWeekEndsAt());
 var_dump(Carbon::getWeekStartsAt('ar_EG'));
 var_dump(Carbon::getWeekEndsAt('ar_EG'));
-
 ```

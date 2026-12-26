@@ -14,7 +14,6 @@ echo $dt->format('Y-m-d\TH:i:s.uP T');
 You can use `settings(['toJsonFormat' => $format])` to customize the serialization.
 
 ```php
-
 $dt = Carbon::create(2012, 12, 25, 20, 30, 00, 'Europe/Moscow')->settings([
     'toJsonFormat' => function ($date) {
         return $date->getTimestamp();
@@ -22,13 +21,11 @@ $dt = Carbon::create(2012, 12, 25, 20, 30, 00, 'Europe/Moscow')->settings([
 ]);
 
 echo json_encode($dt);
-
 ```
 
 If you want to apply this globally, first consider using factory, else or if you use Carbon 1 you can use:
 
 ```php
-
 $dt = Carbon::create(2012, 12, 25, 20, 30, 00, 'Europe/Moscow');
 Carbon::serializeUsing(function ($date) {
     return $date->valueOf();
@@ -37,7 +34,6 @@ echo json_encode($dt);
 
 // Call serializeUsing with null to reset the serializer:
 Carbon::serializeUsing(null);
-
 ```
 
 The `jsonSerialize()` method allows you to call the function given to `Carbon::serializeUsing()` or the result of `toJson()` if no custom serialization specified.
