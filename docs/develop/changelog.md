@@ -4,6 +4,53 @@
 
 ## Version 3.x
 
+### 3.17.0 (26 December 2026)
+* [GHSA-3hfg-7jjg-93f8](https://github.com/CarbonPHP/carbon/security/advisories/GHSA-3hfg-7jjg-93f8) `CarbonInterval::createFromFormat()` takes quadratic time in format/interval length by @adityasunny06help-coder
+* [GHSA-wmq3-qcp5-6wrg](https://github.com/CarbonPHP/carbon/security/advisories/GHSA-wmq3-qcp5-6wrg) Arbitrary callable execution via unvalidated property keys in `CarbonPeriod::__unserialize()`
+* [GHSA-5cvh-686p-h46c](https://github.com/CarbonPHP/carbon/security/advisories/GHSA-5cvh-686p-h46c) Quadratic CPU time in Carbon::translateTimeString() when parsing long localized dates and durations
+* Keep the adjusted time when setting microseconds on `CarbonImmutable` by @ValentinNikolaev in https://github.com/CarbonPHP/carbon/pull/214
+* Narrow the timezone (e) format in `hasFormat()` by @kylekatarnls in https://github.com/CarbonPHP/carbon/pull/215
+* Keep Laravel master migration tests running with Symfony Console 8.2.1 in CI by @ValentinNikolaev in https://github.com/CarbonPHP/carbon/pull/227
+* Optimize microseconds-set by @kylekatarnls in https://github.com/CarbonPHP/carbon/pull/241
+* Preserve microseconds when `set()` changes a date or time component by @ValentinNikolaev in https://github.com/CarbonPHP/carbon/pull/221
+* Preserve existing microseconds in `addUTCUnit()` by @ValentinNikolaev in https://github.com/CarbonPHP/carbon/pull/217
+* Add Arabic millisecond and microsecond units by @jssrom in https://github.com/briannesbitt/Carbon/pull/3432
+
+#### New Contributors
+* @jssrom made their first contribution in https://github.com/briannesbitt/Carbon/pull/3432
+
+**Full Changelog**: https://github.com/CarbonPHP/carbon/compare/3.16.1...3.17.0
+
+### 3.16.1 (21 December 2026)
+* Fix multiply() and divide() of negative intervals and fractions of years by @skybleak333 in https://github.com/CarbonPHP/carbon/pull/190
+* Support text between brackets in createFromIsoFormat() by @skybleak333 in https://github.com/CarbonPHP/carbon/pull/191
+* Fix month and day names read as another word in parseFromLocale() by @skybleak333 in https://github.com/CarbonPHP/carbon/pull/192
+* Keep display formats out of nth weekday calculations by @ChinesePrince07 in https://github.com/CarbonPHP/carbon/pull/194
+* Start the week on Monday for Swiss German and Serbo-Croatian by @codemaster844 in https://github.com/CarbonPHP/carbon/pull/202
+* Fix translations throwing for some counts in ga, kk, lt and vi by @skybleak333 in https://github.com/CarbonPHP/carbon/pull/208
+* Use distinct short day names in West Frisian and Maltese by @codemaster844 in https://github.com/CarbonPHP/carbon/pull/203
+* Include the end date in the DatePeriod given by toDatePeriod() by @skybleak333 in https://github.com/CarbonPHP/carbon/pull/204
+* Fix GG and gg giving the full week year in isoFormat() by @skybleak333 in https://github.com/CarbonPHP/carbon/pull/205
+* Fix the ordinal of the Persian locale printing :time instead of the number by @skybleak333 in https://github.com/CarbonPHP/carbon/pull/206
+* Fix a stray colon in the a_year unit of luo and the a_week unit of tzm_Latn by @skybleak333 in https://github.com/CarbonPHP/carbon/pull/207
+* Fix the month names of Somali and the day names of Bislama by @felipe1fan in https://github.com/CarbonPHP/carbon/pull/209
+* Speed up instance() and trait mixin calls by @calebdw in https://github.com/CarbonPHP/carbon/pull/212
+* Parse Turkish `dün saat 14:30` as yesterday at 14:30 by @ssyunuss in https://github.com/CarbonPHP/carbon/pull/210
+* Fix first day of week for ar_KW and ar_SA by @taza-ae in https://github.com/briannesbitt/Carbon/pull/3426
+* Match accented and hyphenated words when translating ordinal words by @codemaster844 in https://github.com/briannesbitt/Carbon/pull/3423
+* Fix locale formats printing the weekday instead of the day of the month by @imharjot in https://github.com/briannesbitt/Carbon/pull/3428
+
+#### New Contributors
+* @ChinesePrince07 made their first contribution in https://github.com/CarbonPHP/carbon/pull/194
+* @codemaster844 made their first contribution in https://github.com/CarbonPHP/carbon/pull/202
+* @felipe1fan made their first contribution in https://github.com/CarbonPHP/carbon/pull/209
+* @calebdw made their first contribution in https://github.com/CarbonPHP/carbon/pull/212
+* @ssyunuss made their first contribution in https://github.com/CarbonPHP/carbon/pull/210
+* @codemaster844 made their first contribution in https://github.com/briannesbitt/Carbon/pull/3423
+* @imharjot made their first contribution in https://github.com/briannesbitt/Carbon/pull/3428
+
+**Full Changelog**: https://github.com/CarbonPHP/carbon/compare/3.16.0...3.16.1
+
 ### 3.16.0 (17 December 2026)
 * Give the CI workflows a read-only GITHUB_TOKEN by @localhost8080 in https://github.com/CarbonPHP/carbon/pull/174
 * Use static return type in CarbonImmutable modifier annotations by @whoalin1 in https://github.com/CarbonPHP/carbon/pull/172
