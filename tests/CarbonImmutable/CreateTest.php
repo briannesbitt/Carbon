@@ -474,6 +474,32 @@ class CreateTest extends AbstractTestCase
         ];
     }
 
+    #[DataProvider('dataForIsoFormatWithOrdinals')]
+    public function testCreateFromIsoFormatWithOrdinals(string $format, string $time, string $expected)
+    {
+        $this->assertSame($expected, Carbon::createFromIsoFormat("!$format", $time)->format('Y-m-d'));
+    }
+
+    public static function dataForIsoFormatWithOrdinals(): array
+    {
+        return [
+            'Do first' => ['Do MMMM YYYY', '2nd January 2020', '2020-01-02'],
+            'Do before a comma' => ['MMMM Do, YYYY', 'January 11th, 2020', '2020-01-11'],
+            'Do last' => ['YYYY MMMM Do', '2020 January 23rd', '2020-01-23'],
+            'Do in upper case' => ['MMMM Do YYYY', 'JANUARY 1ST 2020', '2020-01-01'],
+            'Do without suffix' => ['MMMM Do YYYY', 'January 2 2020', '2020-01-02'],
+            'Do last without suffix' => ['YYYY MMMM Do', '2020 January 2', '2020-01-02'],
+            'Mo' => ['Do/Mo/YYYY', '3rd/11th/2020', '2020-11-03'],
+            'Mo last without suffix' => ['YYYY Mo', '2020 11', '2020-11-01'],
+            'only Mo with suffix' => ['YYYY-Mo-Do', '2020-11th-3', '2020-11-03'],
+            'suffix in the format' => ['MMMM Do[th] YYYY', 'January 25th 2020', '2020-01-25'],
+            'Do last without suffix after a text with one' => ['[1st term:] YYYY MMMM Do', '1st term: 2020 January 2', '2020-01-02'],
+            'DDDo' => ['YYYY DDDo', '2020 366th', '2020-12-31'],
+            'DDDo without suffix' => ['YYYY DDDo', '2020 60', '2020-02-29'],
+            'word that starts like a suffix' => ['YYYYdddd Do', '2020Thursday 2', '2020-01-02'],
+        ];
+    }
+
     public function testCreateFromIsoFormatException()
     {
         $this->expectExceptionObject(new InvalidArgumentException(
