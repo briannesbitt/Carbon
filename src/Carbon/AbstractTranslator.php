@@ -461,6 +461,10 @@ abstract class AbstractTranslator extends SymfonyTranslator
     private static function getPhpFilesInDirectory(string $directory, string $prefix): array
     {
         if ($directory !== self::getDefaultLangDirectory()) {
+            if (!preg_match('/^[a-z0-9@_.-]*$/', $prefix)) {
+                return [];
+            }
+
             return glob("$directory/$prefix*.php") ?: [];
         }
 

@@ -121,4 +121,17 @@ class TranslatorTest extends AbstractTestCase
 
         $this->assertCarbonInterval($interval, 0, 2, 0, 0, 0, 0, 54);
     }
+
+    public function testGetLocalesFiles()
+    {
+        $translator = new Translator('en');
+
+        foreach ($translator->getDirectories() as $directory) {
+            $translator->removeDirectory($directory);
+        }
+
+        $translator->addDirectory(__DIR__.'/');
+
+        $this->assertSame([], $translator->getLocalesFiles('../Unit/'));
+    }
 }
