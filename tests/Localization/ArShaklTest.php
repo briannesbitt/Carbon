@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Tests\Localization;
 
+use Carbon\CarbonInterval;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('localization')]
@@ -228,4 +229,46 @@ class ArShaklTest extends LocalizationTestCase
         // CarbonInterval::create('P1DT3H')->forHumans(true)
         'يَوْم 3 سَاعَات',
     ];
+
+    public function testSubSecondUnits()
+    {
+        foreach ([
+            1 => 'مِلِّي ثَانِيَة',
+            2 => 'مِلِّي ثَانِيَتَيْن',
+            5 => '5 مِلِّي ثَوَان',
+            11 => '11 مِلِّي ثَانِيَة',
+            100 => '100 مِلِّي ثَانِيَة',
+        ] as $count => $expected) {
+            $interval = CarbonInterval::milliseconds($count);
+
+            $this->assertSame($expected, $interval->forHumans(['minimumUnit' => 'ms']));
+            $this->assertSame($expected, $interval->forHumans(['minimumUnit' => 'ms', 'aUnit' => true]));
+        }
+
+        foreach ([
+            1 => 'مِيكْرُوثَانِيَة',
+            2 => 'مِيكْرُوثَانِيَتَيْن',
+            5 => '5 مِيكْرُوثَوَان',
+            11 => '11 مِيكْرُوثَانِيَة',
+            100 => '100 مِيكْرُوثَانِيَة',
+        ] as $count => $expected) {
+            $interval = CarbonInterval::microseconds($count);
+
+            $this->assertSame($expected, $interval->forHumans(['minimumUnit' => 'µs']));
+            $this->assertSame($expected, $interval->forHumans(['minimumUnit' => 'µs', 'aUnit' => true]));
+        }
+
+        $this->assertSame(
+            'ثَانِيَتَيْن 5 مِلِّي ثَوَان',
+            CarbonInterval::seconds(2)->milliseconds(5)->forHumans(['minimumUnit' => 'ms']),
+        );
+        $this->assertSame(
+            '5 مِلِّي ث',
+            CarbonInterval::milliseconds(5)->forHumans(['minimumUnit' => 'ms', 'short' => true]),
+        );
+        $this->assertSame(
+            '250 مِيكْرُو ث',
+            CarbonInterval::microseconds(250)->forHumans(['minimumUnit' => 'µs', 'short' => true]),
+        );
+    }
 }
