@@ -3184,11 +3184,23 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
             $next = $base->sub($this);
         }
 
-        $this->copyProperties(
-            $next
-                ->roundUnit($unit, $precision, $function)
-                ->diff($base),
-        );
+        // Units with a fixed length are rounded on the whole interval: rounding the date
+        // would restart the count at each hour or day (100 minutes floored to 45 would give 60).
+        $microsecondsPerUnit = $this->y || $this->m ? null : match (Carbon::singularUnit($unit)) {
+            'hour' => UnitValue::MICROSECONDS_PER_SECOND * UnitValue::SECONDS_PER_MINUTE * UnitValue::MINUTES_PER_HOUR,
+            'minute' => UnitValue::MICROSECONDS_PER_SECOND * UnitValue::SECONDS_PER_MINUTE,
+            'second' => UnitValue::MICROSECONDS_PER_SECOND,
+            'millisecond' => UnitValue::MICROSECONDS_PER_MILLISECOND,
+            'microsecond' => 1,
+            default => null,
+        };
+
+        $step = $precision * ($microsecondsPerUnit ?? 1);
+        $next = $microsecondsPerUnit === null
+            ? $next->roundUnit($unit, $precision, $function)
+            : $base->addMicroseconds((int) round($function($base->diffInMicroseconds($next) / $step) * $step));
+
+        $this->copyProperties($next->diff($base));
 
         return $this->invert($initiallyInverted xor $inverted);
     }
