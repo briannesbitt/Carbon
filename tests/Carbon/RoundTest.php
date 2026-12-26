@@ -185,6 +185,48 @@ class RoundTest extends AbstractTestCase
         $this->assertCarbon($dt->copy()->roundWeek(), 2315, 7, 19, 0, 0, 0, 0);
     }
 
+    public function testRoundUnitWeek(): void
+    {
+        // Wednesday
+        $date = Carbon::parse('2024-05-15 12:00:00');
+
+        foreach (['week', '1 week', CarbonInterval::week()] as $precision) {
+            $this->assertCarbon($date->copy()->floor($precision), 2024, 5, 13, 0, 0, 0, 0);
+            $this->assertCarbon($date->copy()->round($precision), 2024, 5, 13, 0, 0, 0, 0);
+            $this->assertCarbon($date->copy()->ceil($precision), 2024, 5, 20, 0, 0, 0, 0);
+        }
+
+        $this->assertCarbon($date->copy()->floorUnit('week'), 2024, 5, 13, 0, 0, 0, 0);
+        $this->assertCarbon($date->copy()->floorUnit('weeks'), 2024, 5, 13, 0, 0, 0, 0);
+        $this->assertCarbon($date->copy()->roundUnit('week'), 2024, 5, 13, 0, 0, 0, 0);
+        $this->assertCarbon($date->copy()->ceilUnit('week'), 2024, 5, 20, 0, 0, 0, 0);
+        $this->assertCarbon($date->copy()->locale('en_US')->floor('week'), 2024, 5, 12, 0, 0, 0, 0);
+    }
+
+    public function testRoundUnitWeekMatchesRoundWeek(): void
+    {
+        $dates = [
+            '2024-05-13 00:00:00',
+            '2024-05-13 00:00:00.000001',
+            '2024-05-16 11:59:59.999999',
+            '2024-05-16 12:00:00',
+            '2024-05-19 23:59:59.999999',
+            // Week overlapping 2 years
+            '2025-01-01 10:00:00',
+            // Weeks with a DST change
+            '2024-03-28 11:45:00',
+            '2024-10-24 12:15:00',
+        ];
+
+        foreach ($dates as $date) {
+            $date = Carbon::parse($date, 'Europe/Paris');
+
+            $this->assertEquals($date->copy()->floorWeek(), $date->copy()->floor('week'));
+            $this->assertEquals($date->copy()->roundWeek(), $date->copy()->round('week'));
+            $this->assertEquals($date->copy()->ceilWeek(), $date->copy()->ceil('week'));
+        }
+    }
+
     public function testCeilMonth()
     {
         $this->assertCarbon(Carbon::parse('2021-01-29')->ceilMonth(), 2021, 2, 1, 0, 0, 0);

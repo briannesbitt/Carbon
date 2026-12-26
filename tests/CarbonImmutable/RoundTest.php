@@ -116,6 +116,17 @@ class RoundTest extends AbstractTestCase
         $this->assertCarbon($dt->copy()->roundWeek(), 2315, 7, 19, 0, 0, 0, 0);
     }
 
+    public function testRoundUnitWeek(): void
+    {
+        // Wednesday
+        $date = Carbon::parse('2024-05-15 12:00:00');
+
+        $this->assertCarbon($date->floor('week'), 2024, 5, 13, 0, 0, 0, 0);
+        $this->assertCarbon($date->round('week'), 2024, 5, 13, 0, 0, 0, 0);
+        $this->assertCarbon($date->ceil('week'), 2024, 5, 20, 0, 0, 0, 0);
+        $this->assertCarbon($date, 2024, 5, 15, 12, 0, 0, 0);
+    }
+
     public function testCeilMonth()
     {
         $this->assertCarbon(Carbon::parse('2021-01-29')->ceilMonth(), 2021, 2, 1, 0, 0, 0);

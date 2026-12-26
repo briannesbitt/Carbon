@@ -170,6 +170,25 @@ class RoundingTest extends AbstractTestCase
         $this->assertSame('2019-12-12 03:10:00.000000', $period->getEndDate()->format('Y-m-d H:i:s.u'));
     }
 
+    public function testRoundWeeklyPeriod(): void
+    {
+        $periodClass = static::$periodClass;
+        // From a Wednesday to a Saturday
+        $period = $periodClass::create('2024-05-15 10:00', '1 week', '2024-06-15 10:00');
+
+        foreach ([
+            'floor' => ['2024-05-13', '2024-06-10'],
+            'round' => ['2024-05-13', '2024-06-17'],
+            'ceil' => ['2024-05-20', '2024-06-17'],
+        ] as $method => [$start, $end]) {
+            $rounded = $period->copy()->$method();
+
+            $this->assertSame($start.' 00:00:00.000000', $rounded->getStartDate()->format('Y-m-d H:i:s.u'));
+            $this->assertSame($end.' 00:00:00.000000', $rounded->getEndDate()->format('Y-m-d H:i:s.u'));
+            $this->assertSame('1 week', $rounded->getDateInterval()->forHumans());
+        }
+    }
+
     public function testRoundCalculatedEnd()
     {
         $periodClass = static::$periodClass;

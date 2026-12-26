@@ -60,6 +60,15 @@ trait Rounding
         ]);
         $factor = 1;
 
+        if ($normalizedUnit === 'week' && is_numeric($precision) && (float) $precision === 1.0) {
+            // Weeks do not start with the month, so they cannot be rounded as a number of days in it.
+            $start = $this->avoidMutation()->startOfWeek();
+            $weekLength = $start->diffInMicroseconds($start->avoidMutation()->addWeek());
+            $weeks = $function($start->diffInMicroseconds($this) / $weekLength);
+
+            return $this->startOfWeek()->addWeeks((int) $weeks);
+        }
+
         if ($normalizedUnit === 'week') {
             $normalizedUnit = 'day';
             $precision *= static::DAYS_PER_WEEK;
