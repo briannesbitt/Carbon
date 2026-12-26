@@ -351,17 +351,18 @@ trait Localization
         usort($names, static fn (string $left, string $right): int => $length($right) <=> $length($left));
         $words = array_merge($names, \array_slice($fromTranslations, \count($names)));
         $subject = " $timeString ";
+        $indexesByWord = [];
 
         return substr(preg_replace_callback(
             '/(?<=[\d\s+.\/,_-])('.implode('|', $words).')(?=[\d\s+.\/,_-])/iu',
-            function ($match) use ($fromTranslations, $toTranslations, $monthNameCount, $dayNameCount, $subject) {
+            function ($match) use ($fromTranslations, $toTranslations, $monthNameCount, $dayNameCount, $subject, &$indexesByWord) {
                 /**
                  * @var non-empty-string $chunk
                  * @var int<0, max>      $offset
                  */
                 [[$chunk, $offset]] = $match; // @phpstan-ignore offsetAccess.nonArray
 
-                $indexes = self::getMatchingWordIndexes($fromTranslations, $chunk);
+                $indexes = $indexesByWord[$chunk] ??= self::getMatchingWordIndexes($fromTranslations, $chunk);
 
                 // Right after a number, a word is not a day name: 15日 is the 15th in Japanese, and 日 is also Sunday
                 if ($indexes !== [] && ctype_digit($subject[$offset - 1])) {
@@ -376,7 +377,7 @@ trait Localization
                 }
 
                 if ($indexes !== []) {
-                    $bestIndexes = \count($indexes) > 1 && !self::isMonthName(substr($subject, 0, $offset))
+                    $bestIndexes = \count($indexes) > 1 && !self::isMonthName($subject, $offset)
                         ? array_values(array_filter($indexes, static fn ($index) => $index >= $monthNameCount))
                         : [];
                     $index = $bestIndexes[0] ?? $indexes[0];
@@ -394,9 +395,53 @@ trait Localization
     /**
      * A name is a month if it follows the day of the month, otherwise prefer day names over month names
      */
-    private static function isMonthName(string $text): bool
+    private static function isMonthName(string $subject, int $offset): bool
     {
-        return preg_match('/(?<![\w:.\/-])\d{1,2}(?:[\s.,\/-]+|\s+(?:of|de)\s+)$/i', $text) === 1;
+        // 15. or 15/ or 15 -
+        $end = self::skipBackward($subject, $offset, '/[\s.,\/-]/');
+
+        if ($end < $offset && self::endsWithDayNumber($subject, $end)) {
+            return true;
+        }
+
+        // 15 of or 15 de
+        $end = self::skipBackward($subject, $offset, '/\s/');
+
+        if ($end === $offset || $end < 2 || !preg_match('/^(?:of|de)$/i', substr($subject, $end - 2, 2))) {
+            return false;
+        }
+
+        $wordStart = $end - 2;
+        $end = self::skipBackward($subject, $wordStart, '/\s/');
+
+        return $end < $wordStart && self::endsWithDayNumber($subject, $end);
+    }
+
+    /**
+     * Position where the run of characters matching $characterPattern ending at $offset starts.
+     */
+    private static function skipBackward(string $subject, int $offset, string $characterPattern): int
+    {
+        while ($offset > 0 && preg_match($characterPattern, $subject[$offset - 1])) {
+            $offset--;
+        }
+
+        return $offset;
+    }
+
+    /**
+     * Whether the text before $end ends with a 1 or 2 digit number not glued to a word, time or date.
+     */
+    private static function endsWithDayNumber(string $subject, int $end): bool
+    {
+        // Keep 2 characters for the digits and 1 visible for the look-behind
+        $start = max(0, $end - 3);
+
+        return preg_match(
+            '/(?<![\w:.\/-])\d{1,2}$/',
+            substr($subject, $start, $end - $start),
+            offset: $start > 0 ? 1 : 0,
+        ) === 1;
     }
 
     private static function getMatchingWordIndexes(array $fromTranslations, string $search): array
