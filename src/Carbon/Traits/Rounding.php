@@ -60,6 +60,11 @@ trait Rounding
         ]);
         $factor = 1;
 
+        if ($normalizedUnit === 'decade') {
+            // Centuries and millennia start with a year 1, but decades start with a year 0.
+            $ranges['year'][0] = 0;
+        }
+
         if ($normalizedUnit === 'week') {
             $normalizedUnit = 'day';
             $precision *= static::DAYS_PER_WEEK;

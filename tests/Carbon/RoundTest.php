@@ -15,6 +15,7 @@ namespace Tests\Carbon;
 
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
+use Carbon\Unit;
 use DateInterval;
 use InvalidArgumentException;
 use Tests\AbstractTestCase;
@@ -134,6 +135,31 @@ class RoundTest extends AbstractTestCase
 
         $date = Carbon::create(2022)->addMonths(6)->floorYear();
         $this->assertCarbon($date, 2022, 1, 1, 0, 0, 0, 0);
+    }
+
+    public function testRoundDecade(): void
+    {
+        $date = Carbon::parse('2024-05-06 07:08:09');
+
+        $this->assertCarbon($date->copy()->floorDecade(), 2020, 1, 1, 0, 0, 0, 0);
+        $this->assertCarbon($date->copy()->roundDecade(), 2020, 1, 1, 0, 0, 0, 0);
+        $this->assertCarbon($date->copy()->ceilDecade(), 2030, 1, 1, 0, 0, 0, 0);
+        $this->assertCarbon(Carbon::parse('2025-05-06')->roundDecade(), 2030, 1, 1, 0, 0, 0, 0);
+        $this->assertCarbon($date->copy()->floorDecades(2), 2020, 1, 1, 0, 0, 0, 0);
+        $this->assertCarbon($date->copy()->ceilDecades(2), 2040, 1, 1, 0, 0, 0, 0);
+    }
+
+    public function testRoundDecadeMatchesStartOfDecade(): void
+    {
+        foreach (['1999-12-31 23:59:59.999999', '2000-01-01', '2010-01-01', '2020-05-05', '2021-01-01'] as $date) {
+            $date = Carbon::parse($date);
+
+            $this->assertEquals($date->copy()->startOfDecade(), $date->copy()->floorDecade());
+            $this->assertEquals(
+                $date->isStartOfDecade(Unit::Microsecond) ? $date : $date->copy()->startOfDecade()->addDecade(),
+                $date->copy()->ceilDecade(),
+            );
+        }
     }
 
     public function testCeilYear()
