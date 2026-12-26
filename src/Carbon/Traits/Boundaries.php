@@ -171,7 +171,7 @@ trait Boundaries
      */
     public function startOfDecade()
     {
-        $year = $this->year - $this->year % static::YEARS_PER_DECADE;
+        $year = (int) floor($this->year / static::YEARS_PER_DECADE) * static::YEARS_PER_DECADE;
 
         return $this->setDate($year, 1, 1)->startOfDay();
     }
@@ -188,7 +188,7 @@ trait Boundaries
      */
     public function endOfDecade()
     {
-        $year = $this->year - $this->year % static::YEARS_PER_DECADE + static::YEARS_PER_DECADE - 1;
+        $year = (int) floor($this->year / static::YEARS_PER_DECADE) * static::YEARS_PER_DECADE + static::YEARS_PER_DECADE - 1;
 
         return $this->setDate($year, 12, 31)->endOfDay();
     }
@@ -205,7 +205,7 @@ trait Boundaries
      */
     public function startOfCentury()
     {
-        $year = $this->year - ($this->year - 1) % static::YEARS_PER_CENTURY;
+        $year = (int) floor(($this->year - 1) / static::YEARS_PER_CENTURY) * static::YEARS_PER_CENTURY + 1;
 
         return $this->setDate($year, 1, 1)->startOfDay();
     }
@@ -222,7 +222,7 @@ trait Boundaries
      */
     public function endOfCentury()
     {
-        $year = $this->year - 1 - ($this->year - 1) % static::YEARS_PER_CENTURY + static::YEARS_PER_CENTURY;
+        $year = (int) floor(($this->year - 1) / static::YEARS_PER_CENTURY) * static::YEARS_PER_CENTURY + static::YEARS_PER_CENTURY;
 
         return $this->setDate($year, 12, 31)->endOfDay();
     }
@@ -239,7 +239,7 @@ trait Boundaries
      */
     public function startOfMillennium()
     {
-        $year = $this->year - ($this->year - 1) % static::YEARS_PER_MILLENNIUM;
+        $year = (int) floor(($this->year - 1) / static::YEARS_PER_MILLENNIUM) * static::YEARS_PER_MILLENNIUM + 1;
 
         return $this->setDate($year, 1, 1)->startOfDay();
     }
@@ -256,7 +256,7 @@ trait Boundaries
      */
     public function endOfMillennium()
     {
-        $year = $this->year - 1 - ($this->year - 1) % static::YEARS_PER_MILLENNIUM + static::YEARS_PER_MILLENNIUM;
+        $year = (int) floor(($this->year - 1) / static::YEARS_PER_MILLENNIUM) * static::YEARS_PER_MILLENNIUM + static::YEARS_PER_MILLENNIUM;
 
         return $this->setDate($year, 12, 31)->endOfDay();
     }
