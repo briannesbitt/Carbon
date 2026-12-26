@@ -1066,6 +1066,48 @@ class IsTest extends AbstractTestCase
         $this->assertTrue(Carbon::hasFormat('2012-12-04 22:59.32130', 'Y-m-d H:s.vi'));
     }
 
+    public function testHasFormatWithValuesFromFormat()
+    {
+        // Time zone identifiers with underscores, hyphens, digits or several levels
+        $this->assertTrue(Carbon::hasFormat('2024-03-05 America/New_York', 'Y-m-d e'));
+        $this->assertTrue(Carbon::hasFormat('2024-03-05 America/Argentina/Buenos_Aires', 'Y-m-d e'));
+        $this->assertTrue(Carbon::hasFormat('2024-03-05 America/Port-au-Prince', 'Y-m-d e'));
+        $this->assertTrue(Carbon::hasFormat('2024-03-05 Etc/GMT+5', 'Y-m-d e'));
+        $this->assertTrue(Carbon::hasFormat('2024-03-05 +05:00', 'Y-m-d e'));
+        $this->assertTrue(Carbon::hasFormat('2024-03-05 UTC', 'Y-m-d e'));
+        $this->assertTrue(Carbon::canBeCreatedFromFormat('2024-03-05 America/New_York', 'Y-m-d e'));
+        $this->assertFalse(Carbon::hasFormat('2024-03-05 America/', 'Y-m-d e'));
+        $this->assertFalse(Carbon::hasFormat('2024-03-05 America//New_York', 'Y-m-d e'));
+        $this->assertFalse(Carbon::hasFormat('2024-03-05 +5:00', 'Y-m-d e'));
+
+        // Numeric abbreviations of zones without a letter abbreviation
+        $this->assertTrue(Carbon::hasFormat('2024-03-05 -03', 'Y-m-d T'));
+        $this->assertTrue(Carbon::hasFormat('2024-03-05 +0530', 'Y-m-d T'));
+        $this->assertTrue(Carbon::hasFormat('2024-03-05 GMT+0500', 'Y-m-d T'));
+        $this->assertFalse(Carbon::hasFormat('2024-03-05 +3', 'Y-m-d T'));
+
+        // UTC+14:00 (Pacific/Kiritimati) and offsets that are not a multiple of 15 minutes
+        $this->assertTrue(Carbon::hasFormat('2024-03-05T00:00:00+14:00', 'Y-m-d\TH:i:sP'));
+        $this->assertTrue(Carbon::hasFormat('2024-03-05T00:00:00+14:00', 'Y-m-d\TH:i:sp'));
+        $this->assertTrue(Carbon::hasFormat('2024-03-05 +1400', 'Y-m-d O'));
+        $this->assertTrue(Carbon::hasFormat('1900-01-01 +00:09', 'Y-m-d P'));
+        $this->assertTrue(Carbon::canBeCreatedFromFormat('2024-03-05T00:00:00+14:00', 'Y-m-d\TH:i:sP'));
+        $this->assertTrue(Carbon::hasFormat('2024-03-05T00:00:00+13:00', 'c'));
+        $this->assertTrue(Carbon::hasFormat('2024-03-05T00:00:00+14:00', 'c'));
+        $this->assertTrue(Carbon::hasFormat('Tue, 05 Mar 2024 00:00:00 +1400', 'r'));
+        $this->assertFalse(Carbon::hasFormat('2024-03-05T00:00:00+15:00', 'Y-m-d\TH:i:sP'));
+        $this->assertFalse(Carbon::hasFormat('2024-03-05T00:00:00+14:60', 'c'));
+
+        // Timestamps before 1970
+        $this->assertTrue(Carbon::hasFormat('-14182940', 'U'));
+        $this->assertTrue(Carbon::canBeCreatedFromFormat('-14182940', 'U'));
+        $this->assertFalse(Carbon::hasFormat('-', 'U'));
+
+        // ISO 8601 week 53
+        $this->assertTrue(Carbon::hasFormat('2020-W53', 'o-\\WW'));
+        $this->assertFalse(Carbon::hasFormat('2020-W54', 'o-\\WW'));
+    }
+
     #[RequiresPhp('>=8.2.0')]
     public function testHasFormatWithExpandedYears()
     {
