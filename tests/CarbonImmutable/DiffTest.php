@@ -2001,5 +2001,19 @@ class DiffTest extends AbstractTestCase
         $this->assertFalse($duration->negative);
         $this->assertSame(2_685_596, $duration->seconds);
         $this->assertSame(666_667_000, $duration->nanoseconds);
+
+        $d3 = Carbon::make('2019-01-23 12:00:00.500000');
+
+        $duration = $d3->diffAsDuration('2019-01-23 12:00:00.100000');
+
+        $this->assertTrue($duration->negative);
+        $this->assertSame(0, $duration->seconds);
+        $this->assertSame(400_000_000, $duration->nanoseconds);
+
+        $duration = $d3->diffAsDuration('2019-01-23 12:00:00.100000', true);
+
+        $this->assertFalse($duration->negative);
+        $this->assertSame(0, $duration->seconds);
+        $this->assertSame(400_000_000, $duration->nanoseconds);
     }
 }

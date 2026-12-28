@@ -69,7 +69,7 @@ final class DurationConverter
 
     public static function createDurationFromSeconds(int $seconds, int $nanoseconds = 0, bool $inverted = false): Duration
     {
-        if ($seconds < 0) {
+        if ($seconds < 0 || ($seconds === 0 && $nanoseconds < 0)) {
             $seconds = abs($seconds);
             $inverted = !$inverted;
             $nanoseconds *= -1;
