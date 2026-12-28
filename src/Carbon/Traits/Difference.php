@@ -128,7 +128,7 @@ trait Difference
     /**
      * @param Unit|string                                            $unit     microsecond, millisecond, second, minute,
      *                                                                         hour, day, week, month, quarter, year,
-     *                                                                         century, millennium
+     *                                                                         decade, century, millennium
      * @param \Carbon\CarbonInterface|\DateTimeInterface|string|null $date
      * @param bool                                                   $absolute Get the absolute of the difference
      * @param bool                                                   $utc      Always convert dates to UTC before comparing (if not set, it will do it only if timezones are different)
@@ -138,6 +138,16 @@ trait Difference
     public function diffInUnit(Unit|string $unit, $date = null, bool $absolute = false, bool $utc = false): float
     {
         $unit = static::pluralUnit($unit instanceof Unit ? $unit->value : rtrim($unit, 'z'));
+        $yearsPerUnit = [
+            'decades' => static::YEARS_PER_DECADE,
+            'centuries' => static::YEARS_PER_CENTURY,
+            'millennia' => static::YEARS_PER_MILLENNIUM,
+        ];
+
+        if (isset($yearsPerUnit[$unit])) {
+            return $this->diffInYears($date, $absolute, $utc) / $yearsPerUnit[$unit];
+        }
+
         $method = 'diffIn'.$unit;
 
         if (!method_exists($this, $method)) {
