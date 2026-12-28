@@ -2007,7 +2007,26 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
         $relativeToNow = $syntax === CarbonInterface::DIFF_RELATIVE_TO_NOW;
         $count = 1;
         $unit = $short ? 's' : 'second';
-        $isFuture = $this->invert === 1;
+
+        // Negative unit values (e.g. CarbonInterval::days(-2) or
+        // CarbonInterval::make('-2 days')) are equivalent to the inverted
+        // positive interval, but the loop below only displays positive
+        // values, so normalize a copy first: flip the sign of an
+        // all-negative interval, and cascade a mixed-sign one to its net
+        // value. The original instance is left untouched.
+        $intervalValues = $this;
+
+        if ($this->hasNegativeValues()) {
+            $intervalValues = $this->copy();
+
+            if ($intervalValues->hasPositiveValues()) {
+                $intervalValues->cascade();
+            } else {
+                $intervalValues->solveNegativeInterval();
+            }
+        }
+
+        $isFuture = $intervalValues->invert === 1;
         $transId = $relativeToNow ? ($isFuture ? 'from_now' : 'ago') : ($isFuture ? 'after' : 'before');
         $declensionMode = null;
 
@@ -2037,10 +2056,10 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
             return null;
         };
 
-        $intervalValues = $this;
         $method = static::getRoundingMethodFromOptions($options);
 
         if ($method) {
+            $baseIntervalValues = $intervalValues;
             $previousCount = INF;
 
             while (
@@ -2053,7 +2072,7 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
                     break;
                 }
 
-                $intervalValues = $this->copy()->roundUnit(
+                $intervalValues = $baseIntervalValues->copy()->roundUnit(
                     $keys[$index],
                     1,
                     $method,
@@ -2166,10 +2185,6 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface, U
         if ($absolute) {
             return $time;
         }
-
-        $isFuture = $this->invert === 1;
-
-        $transId = $relativeToNow ? ($isFuture ? 'from_now' : 'ago') : ($isFuture ? 'after' : 'before');
 
         if ($parts === 1) {
             if ($relativeToNow && $unit === 'day') {

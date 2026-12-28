@@ -503,6 +503,34 @@ class ForHumansTest extends AbstractTestCase
         );
     }
 
+    public function testNegativeValues()
+    {
+        CarbonInterval::setLocale('en');
+
+        // Negative unit values are equivalent to the inverted positive
+        // interval and must not be skipped as if they were zero.
+        $this->assertSame('2 days', CarbonInterval::days(-2)->forHumans());
+        $this->assertSame('2 days from now', CarbonInterval::days(-2)->forHumans(CarbonInterface::DIFF_RELATIVE_TO_NOW));
+        $this->assertSame('2 days after', CarbonInterval::days(-2)->forHumans(CarbonInterface::DIFF_RELATIVE_TO_OTHER));
+        $this->assertSame(
+            CarbonInterval::days(2)->invert()->forHumans(CarbonInterface::DIFF_RELATIVE_TO_NOW),
+            CarbonInterval::days(-2)->forHumans(CarbonInterface::DIFF_RELATIVE_TO_NOW),
+        );
+        $this->assertSame('1 week from now', CarbonInterval::weeks(-1)->forHumans(CarbonInterface::DIFF_RELATIVE_TO_NOW));
+        $this->assertSame('2 days', CarbonInterval::make('-2 days')->forHumans());
+        $this->assertSame('3 hours', CarbonInterval::hours(-3)->forHumans());
+
+        // Mixed-sign values display their net value.
+        $this->assertSame('1 year 7 months', CarbonInterval::years(-2)->months(5)->forHumans());
+        $this->assertSame('5 days from now', CarbonInterval::weeks(-1)->hours(48)->forHumans(CarbonInterface::DIFF_RELATIVE_TO_NOW));
+
+        // The original instance is not mutated.
+        $interval = CarbonInterval::days(-2);
+        $interval->forHumans();
+        $this->assertSame(-2, $interval->d);
+        $this->assertSame(0, $interval->invert);
+    }
+
     public function testMinimumUnitNoInterval()
     {
         CarbonInterval::setLocale('en');
