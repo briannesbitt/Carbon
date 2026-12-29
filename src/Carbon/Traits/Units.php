@@ -363,10 +363,18 @@ trait Units
             $weekendDays = $this->transmitFactory(static::getWeekendDays(...));
 
             if ($weekendDays !== [static::SATURDAY, static::SUNDAY]) {
-                $weekDaysCount = static::DAYS_PER_WEEK - min(static::DAYS_PER_WEEK - 1, \count(array_unique($weekendDays)));
+                $weekendDaysCount = \count(array_unique($weekendDays));
+                $weekDaysCount = max(1, static::DAYS_PER_WEEK - $weekendDaysCount);
                 $weeks = floor($absoluteValue / $weekDaysCount);
+                $diff = $absoluteValue % $weekDaysCount;
 
-                for ($diff = $absoluteValue % $weekDaysCount; $diff; $diff--) {
+                // A whole-week jump from a weekend would land on another weekend.
+                if ($diff === 0 && $weekendDaysCount < static::DAYS_PER_WEEK && \in_array($date->dayOfWeek, $weekendDays, true)) {
+                    $weeks--;
+                    $diff = $weekDaysCount;
+                }
+
+                for (; $diff; $diff--) {
                     /** @var static $date */
                     $date = $date->addDays($sign);
 

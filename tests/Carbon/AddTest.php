@@ -217,6 +217,21 @@ class AddTest extends AbstractTestCase
         Carbon::setWeekendDays($weekendDays);
     }
 
+    public function testAddWholeWorkingWeeksFromCustomWeekend(): void
+    {
+        $weekendDays = Carbon::getWeekendDays();
+        Carbon::setWeekendDays([Carbon::FRIDAY, Carbon::SATURDAY]);
+
+        try {
+            $friday = Carbon::create(2018, 5, 25, 13, 2, 1);
+
+            $this->assertSame('2018-05-31 13:02:01', $friday->copy()->addWeekdays(5)->toDateTimeString());
+            $this->assertSame('2018-05-20 13:02:01', $friday->copy()->subWeekdays(5)->toDateTimeString());
+        } finally {
+            Carbon::setWeekendDays($weekendDays);
+        }
+    }
+
     public function testAddWeekdaysZero()
     {
         $this->assertSame(4, Carbon::createFromDate(2012, 1, 4)->addWeekdays(0)->day);
