@@ -267,6 +267,13 @@ class CreateFromTimestampTest extends AbstractTestCase
         $this->assertSame('1600887177.449512', $d->format('U.u'));
     }
 
+    public function testNegativeTimestampWithLeadingWhitespace()
+    {
+        $date = Carbon::createFromTimestamp(' -0.5 ', 'UTC');
+
+        $this->assertSame('1969-12-31 23:59:59.500000', $date->format('Y-m-d H:i:s.u'));
+    }
+
     public function testNegativeIntegerTimestamp()
     {
         $this->assertSame(

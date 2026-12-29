@@ -181,7 +181,7 @@ trait Timestamp
             $numbers = number_format($numbers, $decimals, '.', '');
         }
 
-        $sign = str_starts_with($numbers, '-') ? -1 : 1;
+        $sign = str_starts_with(ltrim($numbers, " \t\n\r\v\f"), '-') ? -1 : 1;
         $integer = 0;
         $decimal = 0;
 
