@@ -2002,4 +2002,18 @@ class DiffTest extends AbstractTestCase
         $this->assertSame(2_685_596, $duration->seconds);
         $this->assertSame(666_667_000, $duration->nanoseconds);
     }
+
+    public function testCalendarWhenTheDayStartsAtOneAm(): void
+    {
+        // DST started at midnight in Brazil: 2018-11-04 started at 01:00 and lasted 23 hours
+        $now = Carbon::parse('2018-11-04 15:00', 'America/Sao_Paulo');
+
+        $this->assertSame('Yesterday at 3:00 PM', $now->copy()->subDay()->calendar($now));
+        $this->assertSame('Today at 3:00 PM', $now->calendar($now));
+        $this->assertSame('Tomorrow at 3:00 PM', $now->copy()->addDay()->calendar($now));
+        $this->assertSame('Tuesday at 3:00 PM', $now->copy()->addDays(2)->calendar($now));
+        $this->assertSame('Saturday at 3:00 PM', $now->copy()->addDays(6)->calendar($now));
+        $this->assertSame('11/11/2018', $now->copy()->addDays(7)->calendar($now));
+        $this->assertSame('11/04/2018', $now->calendar($now->copy()->addDays(7)));
+    }
 }

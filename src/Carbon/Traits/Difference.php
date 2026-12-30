@@ -860,7 +860,8 @@ trait Difference
         $current = $this->avoidMutation()->startOfDay();
         /** @var CarbonInterface $other */
         $other = $this->resolveCarbon($referenceTime)->avoidMutation()->setTimezone($this->getTimezone())->startOfDay();
-        $diff = $other->diffInDays($current, false);
+        // Rounded because a day can start at 01:00 when DST begins at midnight (in Egypt or Chile for instance)
+        $diff = round($other->diffInDays($current, false));
         $format = $diff <= -static::DAYS_PER_WEEK ? 'sameElse' : (
             $diff < -1 ? 'lastWeek' : (
                 $diff < 0 ? 'lastDay' : (
