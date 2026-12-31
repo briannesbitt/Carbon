@@ -1135,7 +1135,7 @@ class IsTest extends AbstractTestCase
     #[DataProvider('dataForFormatLetters')]
     public function testHasFormatWithSingleLetter($letter)
     {
-        $output = Carbon::now()->format($letter);
+        $output = Carbon::create(2020, 6, 15, 12, 34, 56, 'UTC')->format($letter);
         $this->assertTrue(Carbon::hasFormat($output, $letter), "'$letter' format should match '$output'");
     }
 
