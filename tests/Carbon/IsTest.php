@@ -1391,6 +1391,20 @@ class IsTest extends AbstractTestCase
         $this->assertTrue(Carbon::hasFormat($output, $letter), "'$letter' format should match '$output'");
     }
 
+    public function testHasFormatWithIsoWeekNumber()
+    {
+        foreach (range(1, 53) as $week) {
+            $output = \sprintf('%02d', $week);
+            $this->assertTrue(Carbon::hasFormat($output, 'W'));
+            $this->assertTrue(Carbon::hasFormatWithModifiers($output, '!W'));
+        }
+
+        foreach (['00', '54', '99'] as $output) {
+            $this->assertFalse(Carbon::hasFormat($output, 'W'));
+            $this->assertFalse(Carbon::hasFormatWithModifiers($output, '!W'));
+        }
+    }
+
     public function testCanBeCreatedFromFormat()
     {
         $this->assertTrue(Carbon::canBeCreatedFromFormat('1975-05-01', 'Y-m-d'));
