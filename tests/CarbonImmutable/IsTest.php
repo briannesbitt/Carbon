@@ -1142,7 +1142,7 @@ class IsTest extends AbstractTestCase
     public function testHasFormatWithIsoWeekNumber()
     {
         foreach (range(1, 53) as $week) {
-            $output = sprintf('%02d', $week);
+            $output = \sprintf('%02d', $week);
             $this->assertTrue(Carbon::hasFormat($output, 'W'));
             $this->assertTrue(Carbon::hasFormatWithModifiers($output, '!W'));
         }
