@@ -1391,6 +1391,12 @@ class IsTest extends AbstractTestCase
         $this->assertTrue(Carbon::hasFormat($output, $letter), "'$letter' format should match '$output'");
     }
 
+    public function testWeekFormatMatchAtTheBeginningOfTheYear()
+    {
+        $output = Carbon::parse('2027-01-01')->format('W');
+        $this->assertTrue(Carbon::hasFormat($output, 'W'), "'W' format should match '$output'");
+    }
+
     public function testCanBeCreatedFromFormat()
     {
         $this->assertTrue(Carbon::canBeCreatedFromFormat('1975-05-01', 'Y-m-d'));
